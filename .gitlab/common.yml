@@ -1,0 +1,88 @@
+variables:
+  AWS_REGION: "ap-northeast-2"
+  AWS_DEFAULT_REGION: "$AWS_REGION"
+  ECR_REGISTRY: "350402309428.dkr.ecr.ap-northeast-2.amazonaws.com"
+  KUBE_NAMESPACE: "saddallar"
+
+.buildkit-ecr:
+  stage: build
+
+  tags:
+    - k3s-build
+
+  image:
+    name: moby/buildkit:rootless@sha256:80b15f0735e87bab7bf59ec4d695dfb4a7cfb25521cf56dc75d6f256285b63ef
+    entrypoint: [""]
+
+  id_tokens:
+    AWS_OIDC_TOKEN:
+      aud: sts.amazonaws.com
+
+  variables:
+    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
+
+    AWS_ROLE_ARN: "arn:aws:iam::350402309428:role/4dollar-ci-ecr-push"
+    AWS_ROLE_SESSION_NAME: "gitlab-${CI_PIPELINE_ID}"
+
+  before_script:
+    - printf '%s' "$AWS_OIDC_TOKEN" > /tmp/gitlab-oidc-token
+    - export AWS_WEB_IDENTITY_TOKEN_FILE=/tmp/gitlab-oidc-token
+
+    - mkdir -p "$HOME/bin"
+
+    - |
+      wget -q \
+        https://amazon-ecr-credential-helper-releases.s3.us-east-2.amazonaws.com/0.12.0/linux-amd64/docker-credential-ecr-login \
+        -O "$HOME/bin/docker-credential-ecr-login"
+
+    - chmod +x "$HOME/bin/docker-credential-ecr-login"
+    - export PATH="$HOME/bin:$PATH"
+
+    - mkdir -p "$HOME/.docker"
+
+    - |
+      cat > "$HOME/.docker/config.json" <<EOF
+      {
+        "credHelpers": {
+          "${ECR_REGISTRY}": "ecr-login"
+        }
+      }
+      EOF
+
+    - printf '%s' "$ECR_REGISTRY" | docker-credential-ecr-login get >/dev/null
+
+
+.k8s-deploy:
+  stage: deploy
+
+  tags:
+    - k3s-cd
+
+  image:
+    name: line/kubectl-kustomize:1.36.1-5.8.1@sha256:064f10f659382700e8c88ed0aa85c29fcaf0b295c910c797cf95f7036e5b5bd5
+    entrypoint: [""]
+
+  variables:
+    KUBE_CONTEXT: "s15-fintech-finance-sub1/S15P21D103:runtime-dev"
+
+  before_script:
+    - kubectl config use-context "$KUBE_CONTEXT"
+
+
+# Runtime generator deploy scripts use /usr/bin/env bash. GitLab replaces
+# before_script arrays during inheritance, so this template explicitly keeps
+# the Kubernetes Agent context setup while adding Bash to the pinned Alpine
+# kubectl/kustomize image.
+.runtime-bash-deploy:
+  extends: .k8s-deploy
+
+  before_script:
+    # The image (line/kubectl-kustomize, Alpine + BusyBox) has no bash, git or
+    # python3. git: require-latest-desired-state.sh compares with the tip of
+    # Dev. python3: verify-app-rollout.sh reads Deployment/Pod JSON.
+    # test-ci-tool-dependencies.py checks every job's tools against this.
+    - apk add --no-cache bash git python3
+    - command -v bash >/dev/null
+    - command -v git >/dev/null
+    - command -v python3 >/dev/null
+    - kubectl config use-context "$KUBE_CONTEXT"

@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: saddallar
+  labels:
+    app: redis
+    saddallar.io/runtime-component: redis
+
+spec:
+  replicas: 1
+
+  strategy:
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: redis
+
+  template:
+    metadata:
+      labels:
+        app: redis
+
+    spec:
+      nodeSelector:
+        saddallar-role: app
+
+      containers:
+        - name: redis
+          image: redis:7.2.16-alpine
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: redis
+              containerPort: 6379
+
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: saddallar-redis-secret
+                  key: password
+
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              exec redis-server \
+                --bind 0.0.0.0 \
+                --protected-mode yes \
+                --requirepass "$REDIS_PASSWORD" \
+                --appendonly no
+
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - redis-cli --no-auth-warning -a "$REDIS_PASSWORD" ping | grep -Fxq PONG
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+            successThreshold: 1
+
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                - redis-cli --no-auth-warning -a "$REDIS_PASSWORD" ping | grep -Fxq PONG
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

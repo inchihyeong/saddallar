@@ -1,0 +1,22 @@
+{
+  "_why": "시장가 승인안의 price 는 null 이어야 한다 (OrderApproval.validate_order_price).",
+  "schemaVersion": "0.1.0",
+  "requestId": "7d5b1e22-9c04-4f88-a3d6-4e0f2b7c9931",
+  "correlationId": "7d5b1e22-9c04-4f88-a3d6-4e0f2b7c9931",
+  "traceId": "c8e2f3a4b5c6",
+  "producedAt": "2026-09-09T14:07:44+09:00",
+  "attempt": 1,
+  "session": { "userId": "u_10482", "chatId": "chat_5f2c9a", "threadId": "9b2e5c77-0f41-4a6d-b8c2-7e1d3f905a48", "env": "demo" },
+  "status": "ok",
+  "result": {
+    "reply": "주문을 준비했습니다.",
+    "approval": {
+      "approvalId": "6b0d4e18-2c77-4b31-8a95-0f7c1d2e3a44",
+      "env": "demo", "symbol": "005930", "name": "삼성전자", "side": "SELL", "qty": 1,
+      "orderType": "MARKET", "price": 71200,
+      "estimatedAmount": 71200, "isEstimate": true,
+      "expiresAt": "2026-09-09T14:10:44+09:00", "warnings": []
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,29 @@
+# Python cache
+**/__pycache__/
+**/*.py[cod]
+
+# Test / static-analysis cache
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.coverage
+**/htmlcov/
+
+# Virtual environments
+**/.venv/
+**/venv/
+
+# Secrets
+**/.env
+**/.env.*
+
+# IDE
+**/.idea/
+**/.vscode/
+
+# Tests are not needed in runtime images
+**/tests/
+
+# Git
+.git/
+.gitignore

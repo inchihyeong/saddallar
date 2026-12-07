@@ -1,0 +1,103 @@
+# Operator flows (Phase 6). Every job here exists only in a Dev web pipeline
+# started with its OPS_TASK (workflow:rules admits known tasks only), is
+# manual and blocking, and never appears in push or MR pipelines.
+# Read-only tasks carry no environment. Mutating tasks record in
+# dev/ops/database and hold the DB resource group.
+
+# Read-only: live flyway_schema_history vs database/migrations.
+schema-verify:
+  extends:
+    - .k8s-deploy
+
+  needs: []
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "Dev" && $CI_PIPELINE_SOURCE == "web" && $OPS_TASK == "schema-verify"'
+      when: manual
+      allow_failure: false
+    - when: never
+
+  resource_group: saddallar-db-migration
+  allow_failure: false
+  timeout: 10m
+
+  before_script:
+    - apk add --no-cache bash python3 py3-yaml
+    - command -v kubectl >/dev/null
+    - command -v bash >/dev/null
+    - command -v python3 >/dev/null
+    - kubectl config use-context "$KUBE_CONTEXT"
+
+  script:
+    - bash "$CI_PROJECT_DIR/k3s/database/flyway/scripts/verify-schema-version.sh" --label=schema-verify
+
+  artifacts:
+    when: always
+    expire_in: 2 weeks
+    paths:
+      - cnpg-verify-report/
+
+# Mutating DB ops. Common shape: Dev web + its OPS_TASK only, manual and
+# blocking, serialized with every other DB job, recorded in dev/ops/database
+# (never in dev/database-topology, so a reconcile or deploy history is not
+# mixed with operator actions). Failures stop with diagnostics; nothing is
+# rolled back automatically.
+.cnpg-ops-mutation:
+  extends:
+    - .k8s-deploy
+  needs: []
+  resource_group: saddallar-db-migration
+  allow_failure: false
+  timeout: 30m
+  environment:
+    name: dev/ops/database
+    deployment_tier: development
+  before_script:
+    - apk add --no-cache bash python3 py3-yaml
+    - command -v kubectl >/dev/null
+    - command -v bash >/dev/null
+    - command -v python3 >/dev/null
+    - kubectl config use-context "$KUBE_CONTEXT"
+  artifacts:
+    when: always
+    expire_in: 2 weeks
+    paths:
+      - cnpg-verify-report/
+
+# Controlled switchover to OPS_TARGET_INSTANCE (e.g. saddallar-db-2) through
+# the pinned kubectl-cnpg plugin (same version as the operator).
+cnpg-switchover:
+  extends:
+    - .cnpg-ops-mutation
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "Dev" && $CI_PIPELINE_SOURCE == "web" && $OPS_TASK == "cnpg-switchover"'
+      when: manual
+      allow_failure: false
+    - when: never
+  script:
+    - bash "$CI_PROJECT_DIR/k3s/database/cloudnative-pg/scripts/install-kubectl-cnpg.sh"
+    - bash "$CI_PROJECT_DIR/k3s/database/cloudnative-pg/scripts/ops-cnpg-switchover.sh"
+
+# Declarative hibernation (Pods removed, PVCs kept). Deploy-type DB jobs fail
+# closed until cnpg-resume runs.
+cnpg-hibernate:
+  extends:
+    - .cnpg-ops-mutation
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "Dev" && $CI_PIPELINE_SOURCE == "web" && $OPS_TASK == "cnpg-hibernate"'
+      when: manual
+      allow_failure: false
+    - when: never
+  script:
+    - bash "$CI_PROJECT_DIR/k3s/database/cloudnative-pg/scripts/ops-cnpg-hibernation.sh" on
+
+cnpg-resume:
+  extends:
+    - .cnpg-ops-mutation
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "Dev" && $CI_PIPELINE_SOURCE == "web" && $OPS_TASK == "cnpg-resume"'
+      when: manual
+      allow_failure: false
+    - when: never
+  script:
+    - bash "$CI_PROJECT_DIR/k3s/database/cloudnative-pg/scripts/ops-cnpg-hibernation.sh" off

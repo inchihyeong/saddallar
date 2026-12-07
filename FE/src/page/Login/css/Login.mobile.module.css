@@ -1,0 +1,125 @@
+.page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--safe-top) + 20px) var(--mobile-gutter)
+           calc(var(--safe-bottom) + 20px);
+  background: var(--color-background);
+}
+
+/* 로고와 문구는 화면 위쪽 절반을 느슨하게 채우고, 버튼은 엄지 근처로 내린다. */
+.intro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.logo { width: 76px; height: 76px; }
+
+.headline {
+  margin: 6px 0 0;
+  font-size: 1.6875rem;
+  font-weight: 700;
+  letter-spacing: -0.9px;
+  line-height: 1.32;
+  word-break: keep-all;
+}
+
+.subCopy {
+  margin: 0;
+  max-width: 19rem;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.actions { display: flex; flex-direction: column; gap: 12px; }
+
+.googleButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  /* 한 손 조작에서 가장 자주 눌리는 버튼이라 넉넉히 잡는다. */
+  min-height: 56px;
+  border: 0;
+  border-radius: 16px;
+  color: #1f1f1f;
+  background: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: transform 0.14s var(--ease-out-native);
+}
+
+.googleButton:active { transform: scale(0.975); }
+.googleButton:disabled { opacity: 0.7; }
+
+.googleIcon { width: 20px; height: 20px; }
+.googleLabel { letter-spacing: -0.2px; }
+
+.spinner {
+  width: 19px;
+  height: 19px;
+  border: 2px solid rgb(0 0 0 / 18%);
+  border-top-color: #1f1f1f;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.errorMessage {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: #ffb4b6;
+  background: rgb(255 77 79 / 12%);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.notice {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.terms {
+  margin: 0;
+  color: #78788a;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+/* 약관 링크도 손가락으로 눌러야 한다 — 글자만큼만 잡으면 못 누른다. */
+.link {
+  display: inline-block;
+  padding: 6px 2px;
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.security {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: #6f6f80;
+  font-size: 0.75rem;
+}
+
+.shieldIcon { width: 15px; height: 15px; flex-shrink: 0; }

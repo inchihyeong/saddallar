@@ -1,0 +1,4 @@
+ci_access:
+  projects:
+    - id: s15-fintech-finance-sub1/S15P21D103
+      protected_branches_only: true

@@ -1,0 +1,55 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/four_dollars_test
+    username: testuser
+    password: test1234
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      password: test1234
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+ai:
+  notifications:
+    enabled: ${AI_NOTIFICATIONS_ENABLED:false}
+  kafka:
+    chat-events-consumer:
+      enabled: ${AI_CHAT_EVENTS_CONSUMER_ENABLED:false}
+  outbox:
+    relay:
+      enabled: ${AI_OUTBOX_RELAY_ENABLED:false}
+  job-watchdog:
+    enabled: ${AI_JOB_WATCHDOG_ENABLED:false}
+
+oauth:
+  google:
+    client-id: ${GOOGLE_CLIENT_ID}
+    client-secret: ${GOOGLE_CLIENT_SECRET}
+    redirect-uri: ${GOOGLE_REDIRECT_URI}
+
+ib:
+  kis:
+    base-url: ${KIS_URL}
+
+app:
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+
+cookie:
+  secure: ${SECURE:false}
+
+logging:
+  level:
+    root: INFO
+    com.ssafy._dollars: DEBUG
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0

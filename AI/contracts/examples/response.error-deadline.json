@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "0.1.0",
+  "requestId": "3c1f7d80-2a55-4f19-8c3e-11d9b6e4a007",
+  "correlationId": "3c1f7d80-2a55-4f19-8c3e-11d9b6e4a007",
+  "traceId": "b7c1d2e3f4a5-r2",
+  "producedAt": "2026-09-09T14:05:25+09:00",
+  "attempt": 2,
+  "replayed": false,
+  "session": {
+    "userId": "u_10482",
+    "chatId": "chat_5f2c9a",
+    "threadId": "9b2e5c77-0f41-4a6d-b8c2-7e1d3f905a48",
+    "env": "demo"
+  },
+  "status": "error",
+  "result": null,
+  "error": {
+    "code": "DEADLINE_EXCEEDED",
+    "message": "요청이 마감 시각을 지나 실행하지 않았습니다.",
+    "retryable": false
+  }
+}

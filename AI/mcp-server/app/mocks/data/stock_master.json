@@ -1,0 +1,14 @@
+{
+  "_note": "종목마스터 축소판. 실제로는 KIS 종목마스터 파일(kospi/kosdaq_code.mst)을 일 1회 내려받아 쓴다. Mock 단계에서는 검색·이름 조인이 동작하는지만 확인하면 되므로 몇 개만 둔다. 코드·이름은 공개된 실제 값이다.",
+  "stocks": [
+    { "symbol": "005930", "name": "삼성전자", "market": "KOSPI" },
+    { "symbol": "000660", "name": "SK하이닉스", "market": "KOSPI" },
+    { "symbol": "035420", "name": "NAVER", "market": "KOSPI" },
+    { "symbol": "035720", "name": "카카오", "market": "KOSPI" },
+    { "symbol": "005380", "name": "현대차", "market": "KOSPI" },
+    { "symbol": "051910", "name": "LG화학", "market": "KOSPI" },
+    { "symbol": "207940", "name": "삼성바이오로직스", "market": "KOSPI" },
+    { "symbol": "247540", "name": "에코프로비엠", "market": "KOSDAQ" },
+    { "symbol": "091990", "name": "셀트리온헬스케어", "market": "KOSDAQ" }
+  ]
+}

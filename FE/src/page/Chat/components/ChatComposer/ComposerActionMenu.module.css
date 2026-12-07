@@ -1,0 +1,552 @@
+.root {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.rotated {
+  transform: rotate(45deg);
+  transition: transform var(--transition-fast);
+}
+
+.panel {
+  /* 높이는 열릴 때 남은 공간만큼 스크립트가 정한다. */
+  overflow-y: auto;
+  position: absolute;
+  left: 0;
+  z-index: 40;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(680px, calc(100vh - 120px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: #181818;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 45%);
+  color: var(--color-text-primary);
+}
+
+.header {
+  padding: 23px 20px 14px;
+}
+
+.header div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.header strong {
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+}
+
+.header span,
+.actionCopy small,
+.detail > p {
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+}
+
+.actionList {
+  display: grid;
+  gap: 8px;
+  padding: 4px 10px 12px;
+}
+
+.actionList > button {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid rgb(255 255 255 / 7%);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.actionList > button::before {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgb(119 106 255 / 30%);
+  border-radius: 12px;
+  background: rgb(91 76 240 / 11%);
+  color: #a49cff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  content: counter(action, decimal-leading-zero);
+}
+
+.actionList {
+  counter-reset: action;
+}
+
+.actionList > button {
+  counter-increment: action;
+}
+
+.actionList > button:hover,
+.actionList > button:focus-visible {
+  border-color: rgb(119 106 255 / 52%);
+  background: linear-gradient(135deg, rgb(91 76 240 / 14%), rgb(255 255 255 / 3%));
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.actionCopy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.actionCopy strong {
+  font-size: 0.91rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.detail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+}
+
+.backButton {
+  align-self: flex-start;
+  padding: 6px 10px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 3%);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: 0.73rem;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.backButton:hover,
+.backButton:focus-visible {
+  border-color: rgb(119 106 255 / 45%);
+  color: var(--color-text-primary);
+  outline: none;
+}
+
+.detail h2,
+.detail > p {
+  margin: 0;
+  text-align: left;
+}
+
+.detail h2 {
+  margin-top: 3px;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+}
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--color-text-secondary);
+  font-size: 0.76rem;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 11px;
+  background: rgb(5 5 7 / 70%);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #776aff;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(91 76 240 / 12%);
+}
+
+/* 전량 매도처럼 서버가 값을 정하는 칸. 입력할 수 없다는 게 보이게 흐리게 둔다. */
+.field input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 매도할 때만 나오는 "보유 전량 매도" 선택 */
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.checkRow input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #776aff;
+  cursor: pointer;
+}
+
+.fieldRow {
+  display: flex;
+  gap: 10px;
+}
+
+/* 두 입력 사이의 "와". 라벨 아래 입력칸과 같은 줄에 오도록 아래에 맞춘다. */
+.compareJoin {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  align-self: flex-end;
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+}
+
+.inputWithUnit {
+  position: relative;
+}
+
+.inputWithUnit input {
+  padding-right: 36px;
+}
+
+.inputWithUnit > span {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: var(--color-text-secondary);
+}
+
+.segmentGroup {
+  display: grid;
+  /* 칸 수가 둘일 때도 셋일 때도 고르게 나뉜다. */
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgb(255 255 255 / 6%);
+  border-radius: 12px;
+  background: rgb(5 5 7 / 62%);
+}
+
+.segmentGroup button {
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.segmentGroup button.selected {
+  background: linear-gradient(135deg, #6253ec, #493cc4);
+  box-shadow: 0 5px 14px rgb(58 44 181 / 28%);
+  color: #fff;
+}
+
+.stateBox {
+  display: flex;
+  min-height: 96px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid rgb(119 106 255 / 18%);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgb(91 76 240 / 8%), rgb(5 5 7 / 58%));
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.stateBox strong {
+  color: var(--color-text-primary);
+}
+
+.panelBelow {
+  top: calc(100% + 14px);
+}
+
+.panelAbove {
+  bottom: calc(100% + 14px);
+}
+
+.stateBox button {
+  margin-top: 4px;
+  border: 0;
+  background: transparent;
+  color: #978eff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.holdingList {
+  display: grid;
+  max-height: 280px;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+.holdingList .holdingRow > button:first-child {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 10px;
+  border: 1px solid rgb(255 255 255 / 6%);
+  border-radius: 11px;
+  background: rgb(5 5 7 / 55%);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.holdingList .holdingRow > button:first-child:hover,
+.holdingList .holdingRow > button:first-child:focus-visible {
+  border-color: rgb(119 106 255 / 42%);
+  background: rgb(91 76 240 / 9%);
+  outline: none;
+}
+
+.holdingMain {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.holdingMain strong,
+.holdingMain small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.holdingMain small {
+  color: var(--color-text-secondary);
+}
+
+.positive {
+  color: var(--color-rise);
+}
+
+.negative {
+  color: var(--color-fall);
+}
+
+.primaryButton {
+  height: 44px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #695af4, #4d3ed1);
+  box-shadow: 0 9px 24px rgb(58 44 181 / 25%);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    filter var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.primaryButton:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 11px 28px rgb(58 44 181 / 34%);
+  transform: translateY(-1px);
+}
+
+.error {
+  margin: -3px 0 0 !important;
+  color: #ff8a8a !important;
+  text-align: left !important;
+}
+
+@media (max-width: 640px) {
+  .panel {
+    position: fixed;
+    top: auto;
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    left: 12px;
+    width: auto;
+    max-height: min(620px, calc(100dvh - 110px));
+    overflow-y: auto;
+    border-radius: 22px;
+  }
+
+  .detail {
+    padding: 20px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotated,
+  .actionList > button,
+  .primaryButton {
+    transition: none;
+  }
+
+  .actionList > button:hover,
+  .actionList > button:focus-visible,
+  .primaryButton:hover {
+    transform: none;
+  }
+}
+
+/* 목록이 언제 기준인지 알려 주고, 바로 다시 받을 수 있게 한다. */
+.listMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.listMeta button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.listMeta button:hover:not(:disabled) {
+  color: var(--color-text-primary);
+}
+
+.listMeta button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.amountNote {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+
+.amountNote small {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+/* 종목을 고르는 버튼과 주문으로 넘어가는 버튼을 한 줄에 둔다. */
+.holdingRow {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.holdingRow > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.holdingOrder {
+  flex-shrink: 0;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.holdingOrder:hover {
+  border-color: rgb(255 255 255 / 22%);
+  color: var(--color-text-primary);
+}
+
+/* 막지는 않지만 알고 넘어가야 하는 것. */
+.warnNote {
+  margin: 0;
+  color: var(--color-warning);
+  font-size: var(--text-caption);
+  line-height: var(--leading-normal);
+}
+
+/* 고를 질문 목록. 종목 목록과 달리 오른쪽에 붙는 값이 없어 한 줄로 쌓는다. */
+.questionList {
+  display: grid;
+  gap: 6px;
+}
+
+.questionList > button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid rgb(255 255 255 / 6%);
+  border-radius: 11px;
+  background: rgb(5 5 7 / 55%);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.questionList > button:hover,
+.questionList > button:focus-visible {
+  border-color: rgb(119 106 255 / 42%);
+  background: rgb(91 76 240 / 9%);
+  outline: none;
+}
+
+.questionList strong {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+}
+
+.questionList small {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}

@@ -1,0 +1,27 @@
+/* 알림 토스트·+ 패널보다 위에 둔다. 연결이 끊긴 건 다른 무엇보다 먼저 알아야 한다. */
+.banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  padding: 9px 16px;
+  border: 1px solid rgb(255 180 84 / 35%);
+  border-radius: 999px;
+  background: rgb(46 32 12 / 95%);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+  color: #ffd29a;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.4;
+  word-break: keep-all;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.banner svg {
+  flex: none;
+}

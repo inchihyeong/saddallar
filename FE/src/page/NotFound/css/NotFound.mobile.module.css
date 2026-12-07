@@ -1,0 +1,50 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: calc(var(--safe-top) + 32px) var(--mobile-gutter)
+           calc(var(--safe-bottom) + var(--tabbar-space, 0px) + 32px);
+  text-align: center;
+}
+
+.logo { width: 56px; height: 56px; opacity: 0.9; }
+
+.code {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #8078f0;
+}
+
+.title { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.6px; }
+
+.description {
+  margin: 0;
+  max-width: 19rem;
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.homeLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 22rem;
+  min-height: 52px;
+  margin-top: 14px;
+  border-radius: 14px;
+  color: white;
+  background: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.homeLink:active { transform: scale(0.98); background: #4f41d8; }

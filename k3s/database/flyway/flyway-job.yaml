@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: __JOB_NAME__
+  namespace: __NAMESPACE__
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 240
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        saddallar-role: app
+      initContainers:
+        - name: flyway-migrate
+          image: __FLYWAY_IMAGE__
+          args:
+            - migrate
+          env:
+            - name: FLYWAY_URL
+              value: jdbc:postgresql://saddallar-db-rw:5432/saddallar
+            - name: FLYWAY_USER
+              valueFrom:
+                secretKeyRef:
+                  name: saddallar-db-app
+                  key: username
+            - name: FLYWAY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: saddallar-db-app
+                  key: password
+            - name: FLYWAY_CONNECT_RETRIES
+              value: "30"
+      containers:
+        - name: flyway-validate
+          image: __FLYWAY_IMAGE__
+          args:
+            - validate
+          env:
+            - name: FLYWAY_URL
+              value: jdbc:postgresql://saddallar-db-rw:5432/saddallar
+            - name: FLYWAY_USER
+              valueFrom:
+                secretKeyRef:
+                  name: saddallar-db-app
+                  key: username
+            - name: FLYWAY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: saddallar-db-app
+                  key: password
+            - name: FLYWAY_CONNECT_RETRIES
+              value: "30"

@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-worker
+  namespace: saddallar
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: agent-worker
+
+  template:
+    metadata:
+      labels:
+        app: agent-worker
+
+    spec:
+      nodeSelector:
+        saddallar-role: app
+
+      containers:
+        - name: agent-worker
+
+          image: agent-server
+
+          imagePullPolicy: IfNotPresent
+
+          command:
+            - /opt/venv/bin/python
+            - -m
+            - app.worker
+
+          ports:
+            - name: health
+              containerPort: 8002
+
+          envFrom:
+            - configMapRef:
+                name: saddallar-agent-config
+            - secretRef:
+                name: saddallar-agent-secret
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "768Mi"
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: health
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 12
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: health
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+            successThreshold: 1
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: health
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL

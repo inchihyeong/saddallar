@@ -1,0 +1,325 @@
+.page {
+  min-height: 100dvh;
+  background: var(--color-background);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 18px var(--mobile-gutter);
+  /* 하단 탭바 높이 + 홈 인디케이터만큼 비워야 마지막 문단이 가려지지 않는다. */
+  padding-bottom: calc(var(--tabbar-space, 0px) + 28px);
+}
+
+/* ---------- 프로필 ---------- */
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgb(166 157 255 / 16%);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 0 0, #5b4cf016, transparent 65%), #111116;
+}
+
+.avatar { width: 56px; height: 56px; border-radius: 17px; object-fit: cover; flex-shrink: 0; background: #5b4cf01c; }
+.avatarFallback { width: 56px; height: 56px; padding: 10px; border-radius: 17px; color: var(--accent, #8278f4); background: #5b4cf01c; flex-shrink: 0; }
+
+.profileCopy { flex: 1; min-width: 0; }
+.profileCopy h2 { margin: 0 0 3px; font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.3px; }
+.profileCopy p { margin: 0; color: var(--color-text-secondary); font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.editButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  /* 아이콘은 17px 이지만 누를 면적은 44px 를 준다. */
+  width: 44px;
+  height: 44px;
+  border: 1px solid #a69dff33;
+  border-radius: 13px;
+  color: #ddd8ff;
+  background: #5b4cf014;
+}
+
+.editButton:active { background: #5b4cf02e; transform: scale(0.95); }
+
+/* ---------- 카드 ---------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* 캐러셀 안에서 카드 높이를 맞춰야 옆으로 넘길 때 덜컹이지 않는다. */
+  min-height: 210px;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 18px;
+  background: #111116;
+}
+
+.cardHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cardHeader h2 { margin: 0; font-size: 0.875rem; font-weight: 600; color: #c7c7d1; }
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: 34px; height: 34px;
+  border-radius: 11px;
+  color: #9d94ff;
+  background: #5b4cf016;
+}
+
+.accountTitle { display: flex; align-items: center; gap: 8px; }
+.accountTitle strong { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.4px; }
+
+.badge {
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: #a7f3c4;
+  background: rgb(45 204 95 / 14%);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.accountNumber { margin: -4px 0 0; color: var(--color-text-secondary); font-size: 0.8125rem; letter-spacing: 0.4px; }
+
+/*
+ * 두 지표를 좌우로 나누면 320px 화면의 카드(약 230px 내부 폭)에서
+ * "12,480,000원" 이 절반을 못 버티고 넘친다. 한 줄에 라벨·값으로 두면
+ * 값이 쓸 수 있는 폭이 두 배가 되어 어떤 자릿수에서도 깨지지 않는다.
+ */
+.assets { display: flex; flex-direction: column; gap: 9px; margin: 4px 0 0; }
+.assets > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.assets dt { flex-shrink: 0; color: #8f8f9d; font-size: 0.7813rem; }
+.assets dd {
+  margin: 0;
+  min-width: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  text-align: right;
+  /* 그래도 모자라면 글자만 줄어들고 줄바꿈은 하지 않는다. */
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.assets dd small { margin-left: 2px; font-size: 0.8125rem; font-weight: 500; color: #9b9baa; }
+.positive { color: var(--color-rise); }
+.negative { color: var(--color-fall); }
+
+.credentials { margin: 2px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.credentials > div { display: flex; align-items: center; justify-content: space-between; }
+.credentials dt { color: #c7c7d1; font-size: 0.8125rem; }
+.credentials dd { margin: 0; color: #82828f; font-size: 0.9375rem; letter-spacing: 3px; }
+
+.cardNote { margin: 0; color: #82828f; font-size: 0.75rem; line-height: 1.6; word-break: keep-all; }
+
+.cardState {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.cardState p { margin: 0; }
+
+/* 카드 맨 아래에 붙어 카드마다 같은 자리에서 눌린다. */
+.cardCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--tap-target);
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / 7%);
+  background: transparent;
+  color: #b5acf9;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+}
+
+.cardCta:active { color: #e0dcff; }
+
+.retryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #ffa5a540;
+  border-radius: 10px;
+  color: #ffc9c9;
+  background: #ff6b6b14;
+  font-size: 0.8125rem;
+}
+
+/* ---------- 계정 관리 ---------- */
+
+.settingsSection > h2 { margin: 0 0 10px; font-size: 0.8125rem; font-weight: 500; color: #8f8f9d; }
+
+.settings {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 16px;
+  background: #111116;
+}
+
+.settings button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  /* 목록 한 줄이 그 자체로 충분한 터치 영역이 된다. */
+  min-height: 54px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: #dedee6;
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.settings button + button { border-top: 1px solid rgb(255 255 255 / 6%); }
+.settings button:active { background: rgb(255 255 255 / 5%); }
+.settings button > span { flex: 1; min-width: 0; }
+.settings button > svg:first-child { color: #9696a5; flex-shrink: 0; }
+.settings button > svg:last-child { color: #5d5d6b; flex-shrink: 0; }
+.settings .danger, .settings .danger > svg:first-child { color: #f17c84; }
+
+.footerNote { margin: 0; color: #74748a; font-size: 0.75rem; line-height: 1.75; word-break: keep-all; }
+
+/* ---------- 바텀 시트 내부 ---------- */
+
+.sheetBody { margin: 0 0 6px; color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.75; word-break: keep-all; }
+
+.sheetPreview { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.sheetAvatar { width: 60px; height: 60px; border-radius: 18px; object-fit: cover; flex-shrink: 0; background: #5b4cf01c; }
+.sheetAvatarFallback { width: 60px; height: 60px; padding: 10px; border-radius: 18px; color: #8278f4; background: #5b4cf01c; flex-shrink: 0; }
+.sheetPreview p { margin: 0; color: #82828f; font-size: 0.75rem; line-height: 1.6; word-break: keep-all; }
+
+.sheetField { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.sheetField > span { font-size: 0.8125rem; color: #c7c7d1; }
+
+.sheetField input {
+  width: 100%;
+  /* 16px 미만이면 iOS 가 포커스 때 화면을 확대한다. */
+  min-height: 52px;
+  padding: 0 15px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 13px;
+  color: var(--color-text-primary);
+  background: #0e0e13;
+  /* 16px 아래로 내려가면 iOS 가 포커스 때 화면을 확대한다. rem 이 작아져도 바닥은 지킨다. */
+  font-size: max(1rem, 16px);
+}
+
+.sheetField input:focus { outline: none; border-color: #8278f4; background: #12121a; }
+.sheetField input::placeholder { color: #6a6a78; }
+
+.sheetError { margin: 0; color: #ffa5a5; font-size: 0.875rem; line-height: 1.6; }
+
+.sheetPrimaryButton, .sheetGhostButton, .sheetDangerButton, .sheetPrimaryLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sheetPrimaryButton, .sheetPrimaryLink { color: white; background: var(--color-primary); }
+.sheetGhostButton { color: #ddd8ff; background: rgb(255 255 255 / 7%); }
+.sheetDangerButton { color: white; background: #d9434a; }
+.sheetPrimaryButton:disabled, .sheetGhostButton:disabled { opacity: 0.55; }
+.sheetPrimaryButton:active, .sheetGhostButton:active, .sheetDangerButton:active, .sheetPrimaryLink:active { transform: scale(0.98); }
+
+/* ---------- 회원 탈퇴 확인 ---------- */
+
+/* label 전체가 터치 영역이다 — 17px 짜리 체크박스만 겨냥하게 두면 손가락으로 못 누른다. */
+.confirmCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-height: var(--tap-target);
+  margin: 4px 0 14px;
+  padding: 13px 14px;
+  border: 1px solid #ff6b6b33;
+  border-radius: 13px;
+  background: #ff4d4f0f;
+  color: #ffd2d3;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.confirmCheck input {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  margin: 1px 0 0;
+  accent-color: #d9434a;
+}
+
+/* ---------- 포트폴리오 카드 미리보기 ---------- */
+
+.portfolioPreview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 2px 0 6px;
+}
+
+.portfolioFacts { display: flex; flex-direction: column; gap: 10px; margin: 0; min-width: 0; }
+.portfolioFacts dt { margin-bottom: 2px; color: #8f8f9d; font-size: 0.75rem; }
+.portfolioFacts dd {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cardCta:disabled { opacity: 0.45; }
+
+/* ---------- 매매 내역 카드 ---------- */
+
+.orderCount { display: flex; align-items: baseline; gap: 7px; margin: 2px 0; }
+.orderCount strong {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+}
+.orderCount span { color: #8f8f9d; font-size: 0.75rem; }
+
+.orderLatest {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0;
+  min-width: 0;
+  color: #9a9aab;
+  font-size: 0.8125rem;
+}
+
+.orderName {
+  color: #dedee6;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

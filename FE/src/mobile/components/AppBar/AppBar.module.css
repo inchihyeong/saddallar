@@ -1,0 +1,48 @@
+.bar {
+  display: grid;
+  grid-template-columns: var(--tap-target) 1fr var(--tap-target);
+  align-items: center;
+  height: calc(var(--app-bar-height) + var(--safe-top));
+  /* 노치·상태바 아래에서 시작하도록 위쪽만 safe-area 만큼 채운다. */
+  padding: var(--safe-top) 4px 0;
+  background: rgb(8 9 11 / 82%);
+  backdrop-filter: blur(16px);
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-target);
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 12px;
+  color: #e6e6ee;
+  background: transparent;
+}
+
+.iconButton:active { background: rgb(255 255 255 / 7%); }

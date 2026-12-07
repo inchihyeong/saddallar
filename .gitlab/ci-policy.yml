@@ -1,0 +1,75 @@
+# CI policy check: runs in every MR into Dev and every Dev push, with no
+# changes condition, so every such pipeline exists and the CI definition is
+# verified before merge. It reads the repository only: no cluster, no Secret,
+# no GitLab API. Package installation from the Alpine mirror is the only
+# network access. Mutation jobs deliberately do not need this job; a policy
+# failure is stopped at the MR stage.
+ci-policy-check:
+  stage: test
+
+  tags:
+    - k3s-ci
+
+  image:
+    name: alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+    entrypoint: [""]
+
+  variables:
+    PYTHONDONTWRITEBYTECODE: "1"
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "Dev"'
+    - if: '$CI_COMMIT_BRANCH == "Dev" && $CI_PIPELINE_SOURCE == "push"'
+
+  before_script:
+    - apk add --no-cache python3 py3-yaml bash git
+
+  script:
+    # components.yml == CI YAML rules:changes lists == generated guard paths.
+    - python3 k3s/runtime/scripts/ci_paths.py check
+    # App profile x Dev DB profile (Phase 6 D9): fails on unknown profiles,
+    # prints a WARNING line for ha x single.
+    - python3 k3s/runtime/scripts/check-profile-combo.py
+    - python3 k3s/runtime/scripts/test-profile-combo.py
+    # Pipeline scenarios (change matrix) and CI contract tests.
+    - python3 k3s/runtime/scripts/test-ci-pipeline-scenarios.py
+    # Every job's tools (python3, git, ...) come from its image or before_script.
+    - python3 k3s/runtime/scripts/test-ci-tool-dependencies.py
+    - python3 k3s/runtime/scripts/test-pre-live-ci-policy.py
+    - python3 k3s/runtime/scripts/test-backend-ci-contract.py
+    - python3 k3s/runtime/scripts/test-ai-ci-contract.py
+    - python3 k3s/runtime/scripts/test-configure-gitlab-resource-group.py
+    # Latest desired-state guard behaviour (local bare repository only).
+    - bash k3s/runtime/scripts/test-require-latest-desired-state.sh
+    # App rollout verifier (fake kubectl) and its use in the deploy scripts.
+    - bash k3s/runtime/scripts/test-verify-app-rollout.sh
+    # Shared read-only DB collector contract and the Flyway schema version check.
+    - python3 k3s/database/cloudnative-pg/scripts/test_cnpg_runtime_verify_scripts.py
+    - python3 k3s/database/flyway/scripts/test_flyway_schema_check.py
+    - bash k3s/database/flyway/scripts/test-verify-schema-version.sh
+
+# DEPLOY_FREEZE=true (project CI variable) makes every would-be auto deploy
+# manual. This notice makes the freeze visible in every pipeline; it is a
+# warning only (allow_failure) and nothing needs it.
+freeze-notice:
+  stage: test
+
+  tags:
+    - k3s-ci
+
+  image:
+    name: alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+    entrypoint: [""]
+
+  variables:
+    GIT_STRATEGY: none
+
+  rules:
+    - if: '$DEPLOY_FREEZE == "true"'
+      allow_failure: true
+    - when: never
+
+  script:
+    - 'echo "DEPLOY_FREEZE is on - automatic deploys wait for a manual click; ops tasks and manual deploys remain available."'
+    - exit 1
+

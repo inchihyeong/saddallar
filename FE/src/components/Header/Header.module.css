@@ -1,0 +1,34 @@
+.header {
+  height: var(--header-height);
+  width: 100%;
+  padding: 0 var(--space-6);
+  display: flex;
+  align-items: center;
+}
+
+.container {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.logoContainer {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.logoContainer:hover span { color: #ddd8ff; }
+
+.logoContainer img {
+  width: 32px;
+  height: 32px;
+  margin-right: var(--space-1);
+}
+
+.logoContainer span {
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  color: var(--color-text-primary);
+}

@@ -1,0 +1,257 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+}
+
+/* ---------- 필터 ---------- */
+
+/*
+ * 목록 위에 붙어 따라다닌다. 스크롤하다 기간을 바꾸려고 맨 위까지
+ * 돌아가야 하면 한 손으로 쓰기 어렵다.
+ */
+.filters {
+  position: sticky;
+  top: calc(var(--app-bar-height) + var(--safe-top));
+  z-index: 20;
+  padding: 10px 0;
+  background: rgb(8 8 11 / 92%);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
+}
+
+.chipRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  /* 세로 제스처는 페이지로 흘려보낸다 — 칩 줄 위에서도 목록이 스크롤된다. */
+  touch-action: manipulation;
+  overscroll-behavior-x: contain;
+  padding: 0 var(--mobile-gutter);
+  scrollbar-width: none;
+}
+
+.chipRow::-webkit-scrollbar { display: none; }
+
+.chip {
+  flex-shrink: 0;
+  /* 손가락으로 누르는 칩이라 40px 아래로 내리지 않는다. */
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 999px;
+  color: #a5a5b4;
+  background: transparent;
+  font-size: 0.8438rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.chip:active { transform: scale(0.96); }
+
+.chipActive {
+  border-color: #8c82ff66;
+  color: #cfc9ff;
+  background: rgb(91 76 240 / 20%);
+}
+
+.rangePanel {
+  padding: 12px var(--mobile-gutter) 2px;
+}
+
+/* 기간 묶음과 상태 묶음 사이를 눈으로 갈라 준다. */
+.chipDivider {
+  flex-shrink: 0;
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: rgb(255 255 255 / 12%);
+}
+
+/* ---------- 목록 ---------- */
+
+.list {
+  flex: 1;
+  padding: 14px var(--mobile-gutter);
+  /* 탭바가 없는 화면이라 홈 인디케이터만 피하면 된다. */
+  padding-bottom: calc(var(--safe-bottom) + 24px);
+}
+
+.count { margin: 0 2px 4px; color: #8f8f9d; font-size: 0.8125rem; }
+
+.orders { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 15px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 16px;
+  background: #111116;
+  color: inherit;
+  text-align: left;
+}
+
+.order:active { transform: scale(0.99); background: #16161d; }
+
+.orderTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+
+.orderName { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.orderName strong {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.orderName small { flex-shrink: 0; color: #74748a; font-size: 0.6875rem; }
+
+.orderSummary {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: #b4b4c2;
+  font-size: 0.8438rem;
+}
+
+.orderMeta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #74748a;
+  font-size: 0.75rem;
+}
+
+/* 마지막 화살표만 오른쪽 끝으로 민다. */
+.orderMeta svg:last-child { margin-left: auto; color: #5d5d6b; }
+
+/* ---------- 상태 배지 (데스크톱과 같은 색) ---------- */
+
+.status {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statusPENDING,
+.statusPARTIAL { background: rgb(246 179 74 / 13%); color: #f3bb62; }
+
+.statusFILLED { background: rgb(61 190 131 / 13%); color: #60d59e; }
+
+.statusREJECTED,
+.statusCANCELLED { background: rgb(238 92 92 / 13%); color: #ff8a8a; }
+
+/* 매수는 빨강, 매도는 파랑 — 국내 증시 관례를 따른다. */
+.buy { color: var(--color-rise); font-weight: 650; }
+.sell { color: var(--color-fall); font-weight: 650; }
+
+/* ---------- 비어 있음 · 로딩 · 오류 ---------- */
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 56px 20px;
+  color: #8f8f9d;
+  text-align: center;
+}
+
+.state svg { color: #6a6a7a; }
+.state strong { color: #dedee6; font-size: 0.9375rem; font-weight: 600; word-break: keep-all; }
+.state span { font-size: 0.8125rem; line-height: 1.6; word-break: keep-all; }
+
+.stateButton {
+  min-height: var(--tap-target);
+  margin-top: 4px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 12px;
+  color: #b5acf9;
+  background: transparent;
+  font-size: 0.875rem;
+}
+
+.spinner { animation: spin 0.9s linear infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- 상세 시트 ---------- */
+
+.detailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.detailList { display: flex; flex-direction: column; gap: 0; margin: 0; }
+
+.detailList > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 0;
+}
+
+.detailList > div + div { border-top: 1px solid rgb(255 255 255 / 5%); }
+
+.detailList dt { flex-shrink: 0; color: #82828f; font-size: 0.8125rem; }
+
+.detailList dd {
+  margin: 0;
+  min-width: 0;
+  text-align: right;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 주문번호는 길다. 자르면 문의할 때 못 쓰므로 줄바꿈을 허용한다. */
+.orderId { font-weight: 500; font-size: 0.75rem; color: #a5a5b4; overflow-wrap: anywhere; }
+
+.detailCancelNote {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgb(117 105 237 / 20%);
+  border-radius: 12px;
+  background: rgb(91 76 240 / 6%);
+  color: #9696a8;
+  font-size: 0.7813rem;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.detailCancelNote strong {
+  color: #c0baff;
+  font-size: 0.8125rem;
+}
+
+.askButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  color: white;
+  background: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.askButton:active { transform: scale(0.98); background: #4f41d8; }

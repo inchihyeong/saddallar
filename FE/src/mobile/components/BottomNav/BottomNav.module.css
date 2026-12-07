@@ -1,0 +1,70 @@
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  /* 탭 둘이 화면을 정확히 반씩 나눠 갖는다. */
+  display: flex;
+  justify-content: space-between;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  /* 홈 인디케이터 위로 띄운다. 없는 기기에서는 0 이라 높이가 그대로다. */
+  padding-bottom: var(--safe-bottom);
+  border-top: 1px solid rgb(255 255 255 / 8%);
+  background: rgb(12 12 16 / 88%);
+  backdrop-filter: blur(18px);
+  /*
+   * 키보드가 올라오면 탭바를 감춘다. 키보드 위에 탭바가 얹히면
+   * 입력 중 오작동하기 쉽고, 네이티브 앱도 이때는 탭바를 내린다.
+   */
+  transition: transform 0.22s var(--ease-out-native);
+}
+
+/*
+ * 키보드 높이만큼 아래로 밀면 탭바가 화면 밖으로 나간다.
+ * 키보드가 없으면 0px 이라 제자리다 — 분기 없이 한 줄로 끝난다.
+ */
+.nav { transform: translate3d(0, var(--keyboard-inset), 0); }
+
+/*
+ * 위 계산은 레이아웃 뷰포트를 그대로 두는 브라우저(iOS, 최신 Chrome)에서만 맞는다.
+ * 삼성 브라우저·일부 안드로이드·PWA 는 뷰포트 자체를 줄여 --keyboard-inset 이 0 이 되고,
+ * bottom: 0 인 탭바가 키보드 바로 위로 올라와 그대로 보인다.
+ *
+ * 그래서 "입력창에 포커스가 있다"는 신호(<html data-keyboard="open">)로도 숨긴다.
+ * 이건 어느 브라우저에서나 같은 뜻이다. 110% 를 밀어 그림자까지 화면 밖으로 낸다.
+ */
+:global(html[data-keyboard="open"]) .nav {
+  transform: translate3d(0, 110%, 0);
+}
+
+.tab {
+  /* 각자 절반. 누를 수 있는 면적도 그대로 절반이 된다. */
+  flex: 1 1 50%;
+  /* 넓어진 칸 안에서 아이콘과 글자는 가운데 모인다. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  /* 탭 하나가 세로로도 최소 터치 크기를 넘긴다. */
+  min-height: var(--bottom-nav-height);
+  color: #7c7c8b;
+  text-decoration: none;
+  font-size: 0.7188rem;
+  font-weight: 550;
+  letter-spacing: -0.2px;
+  /* "마이페이지"가 두 줄로 접히면 탭 높이가 달라져 두 탭이 어긋나 보인다. */
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.16s ease, transform 0.16s var(--ease-out-native);
+}
+
+.tab:active { transform: scale(0.94); }
+
+/*
+ * 선택된 탭은 아이콘과 글자 색만 바뀐다.
+ * 색만으로 구분되지 않도록 아이콘 획 굵기도 같이 올린다(컴포넌트의 strokeWidth).
+ */
+.active { color: #b9b1ff; }

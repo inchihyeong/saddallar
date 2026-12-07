@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sadalla.local/contracts/order-approval.v0.1.schema.json",
+  "title": "OrderApproval (MCP create_order_draft 통과값, PROPOSED v0.1.0)",
+  "description": "MCP create_order_draft 의 data 를 camelCase 그대로 통과시킨다. 숫자를 재계산/반올림하지 않는다.",
+  "type": "object",
+  "required": ["approvalId", "env", "symbol", "name", "side", "qty", "orderType", "estimatedAmount", "expiresAt"],
+  "properties": {
+    "approvalId": { "type": "string", "minLength": 1 },
+    "env": { "type": "string", "enum": ["real", "demo"] },
+    "symbol": { "type": "string", "minLength": 1 },
+    "name": { "type": "string" },
+    "side": { "type": "string", "enum": ["BUY", "SELL"] },
+    "qty": { "type": "integer", "minimum": 1 },
+    "orderType": { "type": "string", "enum": ["LIMIT", "MARKET"] },
+    "price": { "type": ["integer", "null"] },
+    "estimatedAmount": { "type": "integer" },
+    "isEstimate": { "type": "boolean", "default": false },
+    "referencePrice": { "type": ["integer", "null"], "default": null },
+    "worstCaseAmount": { "type": ["integer", "null"], "default": null },
+    "isFullSell": { "type": "boolean", "default": false },
+    "profitLoss": { "type": ["integer", "null"], "default": null },
+    "profitLossRate": { "type": ["number", "null"], "default": null },
+    "expiresAt": { "type": "string", "format": "date-time", "description": "발급 +3분. Java가 실행 직전에 만료를 다시 검증한다." },
+    "warnings": { "type": "array", "items": { "type": "string" }, "default": [] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "orderType": { "const": "LIMIT" } }, "required": ["orderType"] },
+      "then": { "properties": { "price": { "type": "integer", "minimum": 1 } }, "required": ["price"] }
+    },
+    {
+      "if": { "properties": { "orderType": { "const": "MARKET" } }, "required": ["orderType"] },
+      "then": { "properties": { "price": { "type": "null" } } }
+    }
+  ]
+}

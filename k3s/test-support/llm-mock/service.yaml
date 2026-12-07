@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm-mock
+  namespace: saddallar
+  labels:
+    app: llm-mock
+spec:
+  type: ClusterIP
+  selector:
+    app: llm-mock
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

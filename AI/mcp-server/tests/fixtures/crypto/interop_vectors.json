@@ -1,0 +1,35 @@
+{
+  "_note": "🔒 공개 테스트 전용 값이다. 실제 KIS 발급값도, 운영 키도 아니다. key_base64 는 0x00~0x1F 순차 바이트라 한눈에 테스트용인 게 보인다. 운영 키 맵과 절대 공유하지 않는다. ⚠️ 고정 IV 는 테스트 전용이며 운영 암호화는 매번 새 난수 IV 를 쓴다.",
+  "_spec": "kis-credential-encryption-spec-v1.md §12.1",
+  "_generator": "scripts/crypto_vectors.py",
+  "crypto_version": 1,
+  "key_id": "v1",
+  "key_base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "user_id": 2001,
+  "ib_id": 1,
+  "environment": "demo",
+  "acnt_prdt_cd": "01",
+  "vectors": [
+    {
+      "field": "app_key",
+      "plaintext_utf8": "TEST_APP_KEY",
+      "iv_hex": "000102030405060708090a0b",
+      "aad_utf8": "kis-credentials|1|2001|1|demo|01|v1|app_key",
+      "stored_value_base64": "AAECAwQFBgcICQoLE0eFT5qkkkvSCtLSSm7XkaQKtuODsqIB4gC/jA=="
+    },
+    {
+      "field": "secret_key",
+      "plaintext_utf8": "TEST_SECRET_KEY",
+      "iv_hex": "0c0d0e0f1011121314151617",
+      "aad_utf8": "kis-credentials|1|2001|1|demo|01|v1|secret_key",
+      "stored_value_base64": "DA0ODxAREhMUFRYXzLs6jCAluRBlbxyK2s5/7LAYRO6VwP8rN7X9XQIbUQ=="
+    },
+    {
+      "field": "cano_enc",
+      "plaintext_utf8": "01234567",
+      "iv_hex": "18191a1b1c1d1e1f20212223",
+      "aad_utf8": "kis-credentials|1|2001|1|demo|01|v1|cano_enc",
+      "stored_value_base64": "GBkaGxwdHh8gISIjIy5yI+98U3hDdV2+RAI3NTqOnp4QxFsM"
+    }
+  ]
+}

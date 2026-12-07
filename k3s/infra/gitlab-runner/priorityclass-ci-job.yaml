@@ -1,0 +1,16 @@
+# Lowest scheduling priority for GitLab CI test/build job Pods on the shared
+# CI node (4dollar-cicd-01, with the Kafka brokers). Referenced by the
+# k3s-ci and k3s-build runners (priority_class_name); the deploy runner keeps
+# the default priority (0) so a deploy is never preempted mid-apply.
+# - value < 0: Kafka and the observability stack (priority 0) are scheduled
+#   first and may preempt a CI Pod when the node is full.
+# - preemptionPolicy Never: a CI Pod waits (Pending) instead of evicting anything.
+# Applied by an operator (see README.md); not part of any CI job.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: ci-job-low
+value: -100
+globalDefault: false
+preemptionPolicy: Never
+description: "GitLab CI test/build job Pods: schedule after, and yield to, shared infrastructure."

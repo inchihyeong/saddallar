@@ -1,0 +1,157 @@
+@import "./mobile/mobile.css";
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+html {
+  /*
+   * 글자 크기의 기준점. 여기만 움직이면 rem 으로 잡은 글자가 전부 따라온다.
+   *
+   * 320px 짜리 작은 폰에서는 15.8px 로 줄어 한 줄에 더 들어가고,
+   * 430px 급에서는 16.4px 로 커져 시원하게 읽힌다. 16.5px 에서 멈추는 건
+   * 폰 폭을 넘어서까지 계속 커지면 한 화면에 담기는 정보가 오히려 줄기 때문이다.
+   *
+   * 여백·터치 영역은 rem 으로 바꾸지 않았다. 화면이 좁다고 버튼까지
+   * 같이 작아지면 누르기 어려워진다 — 줄어도 되는 건 글자뿐이다.
+   *
+   * 데스크톱 스타일시트는 px 그대로 둔다. --text-* 토큰까지 rem 으로 바꾸면
+   * 확인할 수 없는 화면들이 같이 움직인다. rem 을 쓰는 건 모바일 쪽뿐이다.
+   */
+  font-size: clamp(15px, 14px + 0.55vw, 16.5px);
+
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+html.scrollbar-visible {
+  scrollbar-width: thin;
+  scrollbar-color: #32323a transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  min-height: 56px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+}
+
+html.scrollbar-visible::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #3b3b45, #24242b) padding-box;
+  box-shadow: inset 0 0 4px rgb(255 255 255 / 8%);
+}
+
+html.scrollbar-visible::-webkit-scrollbar-thumb:hover,
+html.scrollbar-visible::-webkit-scrollbar-thumb:active {
+  background: #474751 padding-box;
+}
+
+html::-webkit-scrollbar-button,
+html::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  /* Color */
+  --color-primary: #5b4cf0;
+
+  --color-background: #000000;
+  --color-surface: #161616;
+
+  --color-border: #292929;
+
+  --color-text-primary: #f7f7f8;
+  --color-text-secondary: #a5a5ad;
+  --color-white: #ffffff;
+
+  /*
+   * 등락 색 — 국내 증시 관례를 따른다. 상승이 빨강, 하락이 파랑.
+   * 서구권과 반대라 한 곳에서 정의해 두지 않으면 화면마다 뒤집힌다.
+   *
+   * dataviz 팔레트의 diverging 쌍(blue↔red)을 그대로 쓴다. 어두운 표면
+   * #111116·#16161c 양쪽에서 대비 3:1 을 넘고, 두 색 사이 색각 이상 ΔE 는 19.2 다.
+   */
+  --color-rise: #e66767;
+  --color-fall: #3987e5;
+
+  --color-success: #2dcc5f;
+  --color-warning: #f5b83d;
+  --color-error: #ff4d4f;
+
+  /* Typography */
+  --font-family: "Pretendard", "Noto Sans KR", sans-serif;
+
+  --text-caption: 13px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-h2: 28px;
+  --text-h1: 40px;
+  --text-display: 56px;
+
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 40px;
+  --space-7: 48px;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Transition */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+
+  /* Layout */
+  --container-width: 1200px;
+  --header-height: 68px;
+}
+
+body {
+  overflow-x: hidden;
+
+  font-family: var(--font-family);
+  font-size: var(--text-md);
+
+  color: var(--color-text-primary);
+  background: var(--color-background);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}

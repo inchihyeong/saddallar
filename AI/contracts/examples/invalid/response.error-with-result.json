@@ -1,0 +1,13 @@
+{
+  "_why": "status=error 에는 result 를 함께 실을 수 없다. 소비자가 둘 중 무엇을 믿을지 모호해진다.",
+  "schemaVersion": "0.1.0",
+  "requestId": "3c1f7d80-2a55-4f19-8c3e-11d9b6e4a007",
+  "correlationId": "3c1f7d80-2a55-4f19-8c3e-11d9b6e4a007",
+  "traceId": "b7c1d2e3f4a5-r2",
+  "producedAt": "2026-09-09T14:05:25+09:00",
+  "attempt": 1,
+  "session": { "userId": "u_10482", "chatId": "chat_5f2c9a", "threadId": "9b2e5c77-0f41-4a6d-b8c2-7e1d3f905a48", "env": "demo" },
+  "status": "error",
+  "result": { "reply": "처리했습니다.", "approval": null },
+  "error": { "code": "INTERNAL", "message": "처리 중 오류가 발생했습니다.", "retryable": false }
+}

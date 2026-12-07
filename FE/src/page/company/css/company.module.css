@@ -1,0 +1,548 @@
+.page {
+  --primary: #5b4cf0;
+  --primary-soft: #8c82ff;
+  --surface: #15161a;
+  --surface-hover: #1b1c21;
+  --line: rgb(255 255 255 / 9%);
+  --muted: #8b95a1;
+  min-height: 100vh;
+  color: #f2f4f6;
+  background: #08090b;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 40px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-size: 22px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: white;
+  background: linear-gradient(145deg, #8d83ff, var(--primary));
+  font-size: 15px;
+}
+
+.headerLabel {
+  color: #b0b8c1;
+  font-size: 15px;
+}
+.setup {
+  display: flex;
+  width: min(680px, calc(100% - 40px));
+  margin: 16px auto 0;
+  padding-bottom: 64px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(560px, 100%);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  color: #6b737d;
+}
+.stepTop {
+  display: grid;
+  place-items: center;
+}
+
+.stepCircle {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #3d424a;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.stepCircle svg,
+.selectedIcon svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.connector {
+  position: absolute;
+  top: 18px;
+  left: calc(50% + 28px);
+  width: calc(100% - 56px);
+  height: 1px;
+  background: #30343a;
+}
+.stepLabel {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: center;
+}
+.activeStep {
+  color: var(--primary-soft) !important;
+}
+.activeStep .stepCircle {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgb(91 76 240 / 12%);
+}
+
+.content {
+  width: 100%;
+  margin: 64px auto 0;
+  animation: enter 0.38s ease both;
+}
+.titleBlock {
+  margin-bottom: 34px;
+  text-align: center;
+}
+.titleBlock .eyebrow {
+  margin: 0 0 10px;
+  color: var(--primary-soft);
+  font-size: 15px;
+  font-weight: 650;
+}
+.titleBlock h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 38px);
+  line-height: 1.35;
+  letter-spacing: -1.2px;
+}
+.titleBlock > p:last-child {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.brokerList {
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--surface);
+}
+.brokerOption {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 92px;
+  padding: 18px 22px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  isolation: isolate;
+  overflow: hidden;
+  transition: background 0.25s ease;
+}
+.brokerOption::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgb(91 76 240 / 5%) 30%,
+    rgb(91 76 240 / 22%) 68%,
+    rgb(140 130 255 / 10%) 100%
+  );
+  content: "";
+  transform: translateX(-102%);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brokerOption:last-child {
+  border-bottom: 0;
+}
+.brokerOption:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+.brokerOption:hover:not(:disabled)::before {
+  transform: translateX(0);
+}
+.brokerOption:disabled {
+  color: #6b737d;
+  cursor: default;
+}
+.selectedBroker {
+  background: linear-gradient(90deg, rgb(91 76 240 / 13%), transparent 72%);
+}
+.brokerMark {
+  display: grid;
+  flex: 0 0 88px;
+  place-items: center;
+  width: 88px;
+  height: 46px;
+}
+.brokerMark img {
+  display: block;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brokerOption:hover:not(:disabled) .brokerMark img {
+  transform: translateX(3px) scale(1.07);
+}
+.wideBrokerLogo img {
+  width: 84px;
+  height: 42px;
+}
+.brokerCopy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brokerOption:hover:not(:disabled) .brokerCopy {
+  transform: translateX(4px);
+}
+.brokerCopy strong {
+  font-size: 18px;
+}
+.brokerCopy small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comingSoon {
+  padding: 5px 9px;
+  border-radius: 7px;
+  color: #6b737d;
+  background: #202127;
+  font-size: 12px;
+}
+.selectedIcon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: white;
+  background: var(--primary);
+}
+.chevron {
+  width: 20px;
+  fill: none;
+  stroke: #707985;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.primaryButton {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 24px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 16px;
+  color: white;
+  background: var(--primary);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.primaryButton:hover {
+  background: #6b5df5;
+  transform: translateY(-1px);
+}
+.textButton {
+  display: block;
+  margin: 18px auto 0;
+  padding: 6px;
+  border: 0;
+  color: #8c82ff;
+  background: transparent;
+  font-size: 15px;
+  cursor: pointer;
+}
+.footnote,
+.securityNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 30px 0 0;
+  color: #737b86;
+  font-size: 14px;
+}
+.footnote svg,
+.securityNote svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.selectedCompanyCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--surface);
+}
+.completeBadge {
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: #aaa3ff;
+  background: rgb(91 76 240 / 14%);
+  font-size: 13px;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.credentialFields {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.environmentNote { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.primaryButton:disabled, .textButton:disabled { opacity: .55; cursor: not-allowed; }
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: #d8dce1;
+  font-size: 14px;
+  font-weight: 650;
+}
+.field input {
+  width: 100%;
+  height: 56px;
+  padding: 0 17px;
+  border: 1px solid #30343a;
+  border-radius: 14px;
+  outline: 0;
+  color: #f2f4f6;
+  background: #101115;
+  font-size: 16px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.field input::placeholder {
+  color: #59616b;
+}
+.field input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgb(91 76 240 / 13%);
+}
+.secretField {
+  position: relative;
+}
+.secretField input {
+  padding-right: 54px;
+}
+.visibilityButton {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  color: #7c8590;
+  background: transparent;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.visibilityButton svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+.helpLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: fit-content;
+  margin-top: -6px;
+  color: var(--primary-soft);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.helpLink svg {
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.form .securityNote {
+  justify-content: flex-start;
+  margin: -2px 0 0;
+}
+.form .primaryButton {
+  margin-top: 0;
+}
+.formMessage {
+  margin: -8px 0 0;
+  color: #a9a3ec;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid #aaa3ff;
+  outline-offset: 3px;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .header {
+    height: 64px;
+    padding: 0 20px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .headerLabel {
+    font-size: 14px;
+  }
+  .setup {
+    margin-top: 12px;
+  }
+  .stepCircle {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+  }
+  .connector {
+    top: 16px;
+    left: calc(50% + 23px);
+    width: calc(100% - 46px);
+  }
+  .stepLabel {
+    font-size: 12px;
+  }
+  .content {
+    margin-top: 48px;
+  }
+  .titleBlock {
+    margin-bottom: 28px;
+    text-align: left;
+  }
+  .titleBlock h1 {
+    font-size: 29px;
+  }
+  .titleBlock > p:last-child {
+    font-size: 15px;
+  }
+  .brokerList {
+    border-radius: 18px;
+  }
+  .brokerOption {
+    min-height: 84px;
+    padding: 15px 16px;
+  }
+  .brokerMark {
+    flex-basis: 76px;
+    width: 76px;
+    height: 42px;
+  }
+  .wideBrokerLogo img {
+    width: 72px;
+    height: 38px;
+  }
+  .brokerCopy strong {
+    font-size: 16px;
+  }
+  .brokerCopy small {
+    font-size: 13px;
+  }
+  .comingSoon {
+    font-size: 11px;
+  }
+  .footnote {
+    align-items: flex-start;
+    font-size: 13px;
+    text-align: left;
+  }
+  .selectedCompanyCard {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    animation: none;
+  }
+  .primaryButton {
+    transition: none;
+  }
+  .brokerOption::before,
+  .brokerMark img,
+  .brokerCopy {
+    transition: none;
+  }
+}
+

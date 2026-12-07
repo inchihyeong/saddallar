@@ -1,0 +1,275 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: #f2f4f6;
+  background: #08090b;
+}
+
+/* ---------- 진행 단계 ---------- */
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 14px var(--mobile-gutter) 2px;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #5f6570;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.steps li + li::before {
+  content: "";
+  width: 14px;
+  height: 1px;
+  margin-right: 2px;
+  background: rgb(255 255 255 / 12%);
+}
+
+.stepDot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.stepActive { color: #cfc9ff; }
+.stepActive .stepDot { color: white; background: var(--color-primary); }
+.stepDone { color: #8b95a1; }
+.stepDone .stepDot { color: #0a0a0d; background: #6de3a0; }
+
+/* ---------- 본문 ---------- */
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 14px var(--mobile-gutter) 0;
+  /*
+   * 하단 고정 버튼(stickyBar) + 탭바가 차지하는 만큼 비운다.
+   * 이게 없으면 마지막 입력칸이 버튼 뒤에 깔린다.
+   */
+  padding-bottom: calc(var(--tabbar-space, 0px) + 120px);
+}
+
+.titleBlock h1 {
+  margin: 0 0 8px;
+  font-size: 1.5625rem;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.titleBlock p {
+  margin: 0;
+  color: #8b95a1;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+/* ---------- 증권사 카드 ---------- */
+
+.brokerCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 178px;
+  padding: 18px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 20px;
+  background: #15161a;
+  color: inherit;
+  text-align: left;
+  transition: border-color 0.18s ease, transform 0.18s var(--ease-out-native);
+}
+
+.brokerCard:active { transform: scale(0.98); }
+.brokerCard:disabled { opacity: 0.45; }
+.brokerSelected { border-color: #8c82ff; background: #1a1930; }
+
+.brokerCard strong { font-size: 1.0625rem; font-weight: 650; letter-spacing: -0.3px; }
+.brokerCard small { color: #8b95a1; font-size: 0.7813rem; line-height: 1.55; word-break: keep-all; }
+
+.brokerMark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 6%);
+  overflow: hidden;
+}
+
+.brokerMark img { width: 30px; height: 30px; object-fit: contain; }
+
+.selectedMark,
+.selectHint,
+.comingSoon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.selectedMark { color: #cfc9ff; background: rgb(91 76 240 / 24%); }
+.selectHint { color: #7d8794; background: rgb(255 255 255 / 6%); font-weight: 500; }
+.comingSoon { color: #8b95a1; background: rgb(255 255 255 / 6%); }
+
+/* ---------- 선택된 증권사 요약 ---------- */
+
+.selectedBroker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgb(140 130 255 / 26%);
+  border-radius: 16px;
+  background: #16172c;
+}
+
+.selectedBroker > img { width: 38px; height: 38px; border-radius: 11px; object-fit: contain; background: rgb(255 255 255 / 6%); flex-shrink: 0; }
+.selectedBrokerCopy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.selectedBrokerCopy strong { font-size: 0.9375rem; font-weight: 650; }
+.selectedBrokerCopy small { color: #8b95a1; font-size: 0.75rem; }
+
+.doneBadge {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: #cfc9ff;
+  background: rgb(91 76 240 / 22%);
+  font-size: 0.7188rem;
+  font-weight: 600;
+}
+
+/* ---------- 폼 ---------- */
+
+.fields { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; border: 0; }
+.fields:disabled { opacity: 0.6; }
+
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field > span { color: #c2c8d0; font-size: 0.8125rem; }
+
+.field input {
+  width: 100%;
+  /* 터치하기 충분한 높이 + iOS 확대 방지를 위한 16px */
+  min-height: 54px;
+  padding: 0 15px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 14px;
+  color: #f2f4f6;
+  background: #101116;
+  /* 16px 아래로 내려가면 iOS 가 포커스 때 화면을 확대한다. rem 이 작아져도 바닥은 지킨다. */
+  font-size: max(1rem, 16px);
+}
+
+.field input:focus { outline: none; border-color: #8c82ff; background: #14151d; }
+.field input::placeholder { color: #5f6570; }
+
+.secretField { position: relative; display: block; }
+.secretField input { padding-right: 56px; }
+
+.visibilityButton {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 12px;
+  color: #8b95a1;
+  background: transparent;
+}
+
+.visibilityButton:active { background: rgb(255 255 255 / 7%); }
+
+.helpLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap-target);
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 13px;
+  color: #b5acf9;
+  background: rgb(255 255 255 / 3%);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.securityNote {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #6f7885;
+  font-size: 0.7813rem;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.securityNote svg { flex-shrink: 0; }
+
+/* ---------- 하단 고정 버튼 ---------- */
+
+/*
+ * 화면 아래 붙어 엄지로 바로 눌린다. 키보드가 올라오면 --keyboard-inset 만큼
+ * 함께 올라가서 "다음" 버튼이 키보드 뒤로 숨지 않는다.
+ */
+.stickyBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px var(--mobile-gutter);
+  /* 탭바·키보드·홈 인디케이터 중 가장 많이 가리는 하나만큼만 비운다. 더하면 두 번 센다. */
+  padding-bottom: calc(12px + max(var(--tabbar-space, 0px), var(--keyboard-inset), var(--safe-bottom)));
+  background: linear-gradient(to top, #08090b 62%, rgb(8 9 11 / 0%));
+  transition: padding-bottom 0.18s ease;
+}
+
+.primaryButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  border-radius: 16px;
+  color: white;
+  background: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: transform 0.14s var(--ease-out-native);
+}
+
+.primaryButton:active { transform: scale(0.98); background: #4f41d8; }
+.primaryButton:disabled { opacity: 0.55; }
+

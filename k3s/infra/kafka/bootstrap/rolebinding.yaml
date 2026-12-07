@@ -1,0 +1,19 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kafka-deployer
+  namespace: kafka
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kafka-deployer
+subjects:
+  - kind: ServiceAccount
+    name: kafka-deployer
+    namespace: gitlab-cd
+  # Transitional: keeps kafka-deploy working until the k3s-cd runner allows the
+  # kafka-deployer overwrite and a kafka-deploy run passes the identity
+  # preflight. Remove in a follow-up change (see docs/ci-cd-refactor.md).
+  - kind: ServiceAccount
+    name: default
+    namespace: gitlab-cd

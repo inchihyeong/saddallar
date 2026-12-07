@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    saddallar.io/runtime-component: backend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: backend
+
+  template:
+    metadata:
+      labels:
+        app: backend
+
+    spec:
+      nodeSelector:
+        saddallar-role: app
+
+      # preStop sleep (5s) + Spring graceful shutdown (up to 30s) must fit.
+      terminationGracePeriodSeconds: 45
+
+      containers:
+        - name: backend
+          image: backend
+
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: management
+              containerPort: 8081
+
+          # Keep serving while Traefik drops this Pod from its EndpointSlice view;
+          # without it the first ~1-2 s after deletion returned 502 (B1 Pod failover).
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: management
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+            successThreshold: 1
+
+          envFrom:
+            - configMapRef:
+                name: saddallar-backend-config
+
+            - secretRef:
+                name: saddallar-backend-secret
+
+          env:
+            # Deploy-time dependency checks (verify-app-rollout.sh):
+            # /actuator/health/deploydb and /actuator/health/deployredis report
+            # UP/DOWN without exposing components or details. Deliberately not
+            # part of the readiness group: a DB outage must not take every
+            # Backend Pod out of the Service.
+            - name: MANAGEMENT_ENDPOINT_HEALTH_GROUP_DEPLOYDB_INCLUDE
+              value: db
+            - name: MANAGEMENT_ENDPOINT_HEALTH_GROUP_DEPLOYREDIS_INCLUDE
+              value: redis
+
+            - name: OUTBOX_RELAY_INSTANCE_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: saddallar-db-app
+                  key: username
+
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: saddallar-db-app
+                  key: password
+
+            - name: SPRING_DATA_REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: saddallar-redis-secret
+                  key: password
+
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi

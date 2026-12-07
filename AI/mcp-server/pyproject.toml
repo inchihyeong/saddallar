@@ -1,0 +1,42 @@
+[project]
+name = "mcp-server"
+version = "0.1.0"
+description = "사달라 MCP 서버 — KIS Open API를 LangGraph에 tool로 제공"
+requires-python = ">=3.14"
+dependencies = [
+    # 2.x 전용이다. 1.x 는 FastMCP, 2.x 는 MCPServer 로 클래스가 개명돼서
+    # 1.x 가 깔리면 import 부터 실패한다. 상한을 거는 것도 같은 이유다.
+    "mcp>=2.1,<3",
+    "httpx>=0.27",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "redis>=5.0",
+    "cryptography>=42.0",
+    "uvicorn>=0.30",
+    "psycopg[binary,pool]>=3.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "respx>=0.21",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.14"
+packages = ["app"]
+strict = true

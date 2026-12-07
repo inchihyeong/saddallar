@@ -1,0 +1,65 @@
+.carousel { display: flex; flex-direction: column; gap: 12px; }
+
+.track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  /*
+   * pan-x 만 허용하면 캐러셀 위에서 세로로 그었을 때 페이지가 아예 안 굴러간다.
+   * manipulation 은 가로·세로 팬과 핀치를 모두 브라우저에 맡기고 더블탭 확대만 끈다.
+   * 축 선택은 브라우저가 제스처 시작 방향으로 판단하므로 둘이 서로를 뺏지 않는다.
+   */
+  touch-action: manipulation;
+  /* 끝에 닿아도 뒤 페이지가 따라 튀지 않게 한다. */
+  overscroll-behavior-x: contain;
+  /* 화면 가장자리까지 카드가 흐르되 첫 장은 본문과 줄을 맞춘다. */
+  padding: 2px var(--mobile-gutter) 4px;
+  margin: -2px calc(var(--mobile-gutter) * -1) -4px;
+  scroll-padding-left: var(--mobile-gutter);
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar { display: none; }
+
+.track > * {
+  flex: 0 0 var(--carousel-item-width, 82%);
+  scroll-snap-align: start;
+  /* 스냅이 걸린 뒤에는 어중간한 위치에 멈추지 않게 한다. */
+  scroll-snap-stop: always;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+
+.dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  position: relative;
+}
+
+/* 점은 작게 보이되 터치 영역은 24px 를 온전히 쓴다. */
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 22%);
+  transform: translate(-50%, -50%);
+  transition: width 0.22s var(--ease-out-native), background 0.22s ease;
+}
+
+.dotActive::after {
+  width: 18px;
+  background: var(--color-primary);
+}

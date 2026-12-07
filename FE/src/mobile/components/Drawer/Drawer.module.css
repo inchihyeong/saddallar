@@ -1,0 +1,66 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  display: flex;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgb(0 0 0 / 55%);
+  /* 투명도는 컴포넌트가 인라인으로 준다 — 밀어낸 거리에 따라 같이 옅어져야 해서다. */
+  transition: opacity 0.22s ease;
+}
+
+.panel {
+  position: relative;
+  /* 오른쪽에 화면을 조금 남겨 "뒤에 원래 화면이 있다"는 게 보이게 한다. */
+  width: min(86%, 340px);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--safe-left);
+  background: #17171c;
+  box-shadow: 18px 0 60px rgb(0 0 0 / 55%);
+  /* 시트와 같은 이유로 transform 은 인라인이 주인이다 — BottomSheet.module.css 참고. */
+  will-change: transform;
+}
+
+.header {
+  flex-shrink: 0;
+  padding: calc(var(--safe-top) + 10px) 14px 8px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 4px 10px 8px;
+}
+
+.footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  /* 홈 인디케이터를 피한다. 키보드가 올라오면 검색창이 가리지 않도록 함께 올라간다. */
+  padding-bottom: calc(12px + max(var(--safe-bottom), var(--keyboard-inset)));
+  border-top: 1px solid rgb(255 255 255 / 7%);
+  transition: padding-bottom 0.18s ease;
+}
+
+/* 패널 오른쪽 끝 12px 띠. 여기서만 밀어서 닫기를 받는다. */
+.edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 100%;
+  touch-action: none;
+}

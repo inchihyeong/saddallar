@@ -1,0 +1,146 @@
+### Env (Frontend / Backend 공통 - 하위 모든 디렉터리에 적용) ###
+.env
+.env.*
+*.env
+prod.secret.env
+
+# Backend prod configuration is non-secret Git desired state. Other runtime
+# env files, including every prod.secret.env, remain ignored.
+!k3s/backend/env/prod.config.env
+!k3s/agent-server/env/prod.config.env
+!k3s/mcp-server/env/prod.config.env
+
+# Runtime Kustomize generator inputs are materialized only by offline tests or
+# CI. They may contain secrets and must never become Git desired state.
+k3s/runtime/**/.generated/
+k3s/agent-server/**/.generated/
+k3s/mcp-server/**/.generated/
+
+# Runtime generation retention policy is non-secret Git desired state.
+!k3s/runtime/pruning/policy.env
+
+# 예시/템플릿 파일은 추적
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.template
+
+# Runtime secret env files stay ignored even if a broader *.env negation is
+# added above later. Only *.secret.env.example templates are tracked.
+*.secret.env
+
+# SRE raw experiment results are local artifacts; keep only the directory marker.
+/tests/sre/results/*
+!/tests/sre/results/.gitkeep
+
+### Secrets ###
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+### IDE - IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### IDE - Eclipse / STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IDE - VS Code ###
+.vscode/
+
+### IDE - NetBeans ###
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+### Backend - Gradle / Java ###
+.gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+!gradle/wrapper/gradle-wrapper.jar
+HELP.md
+*.log
+logs/
+
+### Frontend - Node ###
+node_modules/
+dist/
+dist-ssr/
+.next/
+.nuxt/
+.svelte-kit/
+.turbo/
+coverage/
+*.tsbuildinfo
+.eslintcache
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+### Deploy - Vercel ###
+.vercel
+
+### AI tooling ###
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+/AGENTS.md
+.cursor/
+.aider*
+
+### OS ###
+.DS_Store
+Thumbs.db
+desktop.ini
+
+gitignore
+### AI - Python ###
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+
+# KIS access token 캐시 — 시크릿이다. 절대 커밋 금지
+.kis_token.json
+
+# 이 디렉터리는 scripts/kis_smoke.py 의 산출물이라 언제든 재수집된다.
+# 커밋되는 Mock 재료는 손으로 확인한 app/mocks/data/ 쪽이다.
+AI/mcp-server/tests/fixtures/kis/
+
+# 가상환경
+.venv/
+venv/
+ENV/
+
+# 테스트 · 린트 캐시
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pytype/
+.coverage
+.coverage.*
+htmlcov/
+
+# uv / pip
+pip-log.txt

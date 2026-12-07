@@ -1,0 +1,186 @@
+# Single source of truth for CI trigger paths (not a GitLab include).
+#
+# Every rules:changes list in .gitlab/*.yml and every generated guard path
+# file under .gitlab/paths/ is derived from this file by
+# k3s/runtime/scripts/ci_paths.py. After editing this file run:
+#
+#   python3 k3s/runtime/scripts/ci_paths.py sync    # rewrite CI YAML lists + generated files
+#   python3 k3s/runtime/scripts/ci_paths.py check   # what ci-policy-check enforces
+#
+# Trigger classes (per job, see `jobs`):
+#   validate = src + state + ci-own + ci-shared
+#   build    = src + state + ci-own   (image tag is CI_COMMIT_SHA, so a
+#                                      state-only change must rebuild too)
+#   deploy   = src + state + ci-own   (ci-shared never exposes mutations)
+#   notice   = `only` (a subset of the component's deploy paths); Dev push
+#              warning jobs, never reconciled
+# `uses` adds another component's src/state/ci-own. `validate-uses` adds other
+# components' deploy paths to validation only (database-verify checks Backend
+# entities against the migrated schema). `validate-extra` / `guard-extra`
+# extend only validation / the latest desired-state guard. Paths not listed anywhere (READMEs, docs, tests and
+# tooling) trigger nothing.
+
+ci-shared:
+  - .gitlab-ci.yml
+  - .gitlab/common.yml
+  - .gitlab/ci-policy.yml
+  - .gitlab/ops.yml
+  - .gitlab/paths/**/*
+  - k3s/runtime/gitlab/**/*
+  - k3s/runtime/scripts/require-latest-desired-state.sh
+
+components:
+  # Pseudo-components shared by several deployable components.
+  profile:
+    state:
+      - k3s/ACTIVE_PROFILE
+
+  runtime-shared:
+    # Backend + Redis composition, generated Secret families and retention.
+    state:
+      - k3s/runtime/overlays/**/*
+      - k3s/runtime/pruning/**/*
+    ci-own:
+      - k3s/runtime/scripts/materialize-runtime-inputs.sh
+      - k3s/runtime/scripts/cleanup-runtime-inputs.sh
+      - k3s/runtime/scripts/validate-runtime-inputs.sh
+      - k3s/runtime/scripts/sync-runtime-config.sh
+
+  ai-shared:
+    src:
+      - AI/contracts/**/*
+    ci-own:
+      - k3s/runtime/scripts/deploy-ai-runtime.sh
+      - k3s/runtime/scripts/verify-app-rollout.sh
+      - k3s/runtime/scripts/materialize-ai-runtime-inputs.sh
+      - k3s/runtime/scripts/cleanup-ai-runtime-inputs.sh
+
+  backend:
+    src:
+      - BE/**/*
+    state:
+      - k3s/backend/base/**/*
+      - k3s/backend/overlays/**/*
+      - k3s/backend/env/**/*
+    ci-own:
+      - .gitlab/backend.yml
+      - k3s/backend/scripts/**/*
+      - k3s/runtime/scripts/deploy-backend-runtime.sh
+      - k3s/runtime/scripts/prune-runtime-generations.sh
+      - k3s/runtime/scripts/verify-app-rollout.sh
+    uses: [runtime-shared, profile]
+    # The rendered runtime overlay also carries the Redis resources.
+    guard-extra:
+      - k3s/redis/base/**/*
+      - k3s/redis/env/**/*
+
+  redis:
+    state:
+      - k3s/redis/base/**/*
+      - k3s/redis/env/**/*
+    ci-own:
+      - .gitlab/runtime.yml
+      - k3s/redis/scripts/**/*
+      - k3s/runtime/scripts/deploy-redis-runtime.sh
+    uses: [runtime-shared, profile]
+
+  agent-server:
+    src:
+      - AI/agent-server/**/*
+    state:
+      - k3s/agent-server/base/**/*
+      - k3s/agent-server/overlays/**/*
+      - k3s/agent-server/env/**/*
+    ci-own:
+      - .gitlab/agent-server.yml
+    uses: [ai-shared, profile]
+
+  mcp-server:
+    src:
+      - AI/mcp-server/**/*
+    state:
+      - k3s/mcp-server/base/**/*
+      - k3s/mcp-server/overlays/**/*
+      - k3s/mcp-server/env/**/*
+    ci-own:
+      - .gitlab/mcp-server.yml
+    uses: [ai-shared, profile]
+
+  flyway:
+    src:
+      - database/migrations/**/*
+      - database/Dockerfile
+    state:
+      - k3s/database/flyway/**/*
+    ci-own:
+      - .gitlab/database.yml
+      - database/scripts/**/*
+    # Phase 4: app changes no longer build/migrate Flyway, but the schema
+    # smoke test (Hibernate validate of Backend entities) still runs for them.
+    validate-uses: [backend]
+    # database-migrate runs the CNPG runtime verifier as its preflight.
+    guard-extra:
+      - k3s/database/cloudnative-pg/scripts/**/*
+
+  cnpg:
+    state:
+      - k3s/database/cloudnative-pg/kustomization.yaml
+      - k3s/database/cloudnative-pg/base/**/*
+      - k3s/database/cloudnative-pg/overlays/**/*
+      - k3s/database/cloudnative-pg/environments/**/*
+    ci-own:
+      - .gitlab/cnpg.yml
+      - k3s/database/cloudnative-pg/scripts/**/*
+
+  kafka:
+    state:
+      - k3s/infra/kafka/kustomization.yaml
+      - k3s/infra/kafka/workload/**/*
+    ci-own:
+      - .gitlab/kafka.yml
+      - k3s/infra/kafka/scripts/**/*
+    # Bootstrap RBAC is operator-applied; CI only validates it.
+    validate-extra:
+      - k3s/infra/kafka/bootstrap/**/*
+
+# OPS_TARGET=<component> web pipelines (Phase 6) reconcile one component to
+# HEAD: ci_paths.py sync gives every validate/build/deploy job an OPS_TARGET
+# rule for its components (validation also for validate-uses); deploys stay
+# manual, read-only jobs run automatically.
+#
+# Which trigger set each job uses. `components` lists the components whose
+# class set is unioned. `guard` marks mutation jobs: their latest
+# desired-state guard paths are the deploy set plus guard-extra
+# (`guard-without: [src]` drops the image source for config-only deploys).
+jobs:
+  backend-test:          {components: [backend], class: validate}
+  backend-build:         {components: [backend], class: build}
+  backend-deploy:        {components: [backend], class: deploy, guard: true}
+  backend-config-deploy: {components: [backend], class: none, guard: true, guard-without: [src]}
+  runtime-validate:      {components: [backend, redis], class: validate}
+  redis-deploy:          {components: [redis], class: deploy, guard: true}
+  agent-test:            {components: [agent-server], class: validate}
+  agent-build:           {components: [agent-server], class: build}
+  agent-deploy:          {components: [agent-server], class: deploy, guard: true}
+  mcp-test:              {components: [mcp-server], class: validate}
+  mcp-build:             {components: [mcp-server], class: build}
+  mcp-deploy:            {components: [mcp-server], class: deploy, guard: true}
+  database-verify:       {components: [flyway], class: validate}
+  flyway-build:          {components: [flyway], class: build}
+  database-migrate:      {components: [flyway], class: deploy, guard: true}
+  # Warning when this push changes migrations (manual migrate gates the auto deploys).
+  migration-pending-notice: {components: [flyway], class: notice, only: [database/migrations/**/*]}
+  # Read-only live schema version gate for the deploys that read the app schema.
+  db-schema-check:       {components: [backend, mcp-server], class: deploy, read-only: true}
+  cnpg-validate:         {components: [cnpg], class: validate}
+  cnpg-deploy:           {components: [cnpg], class: deploy, guard: true}
+  kafka-validate:        {components: [kafka], class: validate}
+  kafka-deploy:          {components: [kafka], class: deploy, guard: true}
+  # CNPG topology vs Flyway migration: compare only paths that change DB state
+  # (CNPG manifests; migration files). CI definitions, scripts, the Flyway image
+  # and Job manifest do not, so a CI refactor never trips the guard.
+  db-change-guard:
+    class: db-change-guard
+    sets:
+      cnpg: {component: cnpg, categories: [state]}
+      flyway: {component: flyway, only: [database/migrations/**/*]}

@@ -1,0 +1,43 @@
+/* 부모에 isolation: isolate 가 있어야 z-index: -1 이 부모 배경 위, 내용 아래에 깔린다. */
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 46% 40% at 50% 62%,
+      rgba(91, 76, 240, 0.34) 0%,
+      rgba(91, 76, 240, 0.16) 45%,
+      rgba(91, 76, 240, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 30% 26% at 64% 40%,
+      rgba(130, 118, 255, 0.14) 0%,
+      rgba(130, 118, 255, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 28% 24% at 36% 48%,
+      rgba(64, 90, 220, 0.12) 0%,
+      rgba(64, 90, 220, 0) 100%
+    );
+  animation: glow-in 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes glow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    animation: none;
+  }
+}

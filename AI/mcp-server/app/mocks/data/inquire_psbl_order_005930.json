@@ -1,0 +1,20 @@
+{
+  "_note": "KIS 매수가능조회(TTTC8908R) 형태. 실계좌가 0원이라 값을 손으로 채웠다. nrcvb_buy_qty(2) < max_buy_qty(3) 인 상태를 일부러 만들었다 — max_buy_qty 는 대용·재사용금액을 포함해 신용 매수가 섞이므로 우리는 nrcvb_buy_qty 를 쓴다. ord_psbl_cash(600,000)는 현재가 기준 2주 / 상한가 기준 1주가 되도록 잡았다 — KIS 는 시장가 증거금을 상한가로 잡으므로(실측 2026-09-23), 둘이 같으면 ORD_DVSN 을 잘못 넘겨도 테스트가 통과한다.",
+  "rt_cd": "0",
+  "msg_cd": "40610000",
+  "msg1": "조회가 완료되었습니다.",
+  "output": {
+    "ord_psbl_cash": "600000",
+    "ord_psbl_sbst": "190000",
+    "ruse_psbl_amt": "0",
+    "fund_rpch_chgs": "0",
+    "psbl_qty_calc_unpr": "253500",
+    "nrcvb_buy_amt": "507000",
+    "nrcvb_buy_qty": "2",
+    "max_buy_amt": "760500",
+    "max_buy_qty": "3",
+    "cma_evlu_amt": "0",
+    "ovrs_re_use_amt_wcrc": "0",
+    "ord_psbl_frcr_amt_wcrc": "0"
+  }
+}

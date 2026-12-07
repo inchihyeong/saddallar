@@ -1,0 +1,76 @@
+/*
+ * 상단 토스트. 하단은 내비게이션과 입력창이 쓰고 있어 비워 둔다.
+ * pointer-events 를 껐다가 토스트 안에서만 켜서, 토스트가 떠 있는 동안에도
+ * 뒤 화면을 그대로 터치할 수 있게 한다 — "화면을 방해하지 않는다"의 핵심.
+ */
+.viewport {
+  position: fixed;
+  top: calc(var(--safe-top) + 8px);
+  left: calc(var(--safe-left) + 10px);
+  right: calc(var(--safe-right) + 10px);
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 14px;
+  color: #f3f3f7;
+  background: rgb(26 26 33 / 92%);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 34px rgb(0 0 0 / 45%);
+  pointer-events: auto;
+  animation: toast-in 0.26s var(--ease-out-native) both;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.97); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.icon { flex-shrink: 0; }
+.info .icon { color: #9d94ff; }
+.success .icon { color: var(--color-success); }
+.error .icon { color: #ff8b8e; }
+
+.message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.action {
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  color: #cfc9ff;
+  background: rgb(91 76 240 / 22%);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  color: #8b8b99;
+  background: transparent;
+}
+
+.close:active { background: rgb(255 255 255 / 8%); }

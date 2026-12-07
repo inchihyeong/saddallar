@@ -1,0 +1,310 @@
+/* 어느 화면에서나 같은 자리. 헤더보다 위에 있어야 가려지지 않는다. */
+.floating {
+  position: fixed;
+  top: var(--space-3);
+  right: var(--space-4);
+  z-index: 90;
+}
+
+.bellWrapper {
+  position: relative;
+}
+
+.bell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.bell:hover {
+  color: var(--color-text-primary);
+  border-color: color-mix(in srgb, var(--color-primary) 60%, var(--color-border));
+}
+
+.bell:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--color-error);
+  color: var(--color-white);
+  font-size: 11px;
+  font-weight: var(--font-bold);
+  line-height: 18px;
+  text-align: center;
+}
+
+/* ── 목록 패널 ───────────────────────────────── */
+
+.panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  width: 320px;
+  max-height: 420px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 45%);
+  overflow: hidden;
+  animation: panel-in 0.16s ease-out;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.panelTitle {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-text-primary);
+}
+
+.clearButton {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+  cursor: pointer;
+}
+
+.clearButton:hover {
+  color: var(--color-text-primary);
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-5) var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.itemBody {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.itemBody:hover {
+  background: color-mix(in srgb, var(--color-white) 4%, transparent);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.itemTitle {
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+}
+
+.itemDetail {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+.itemTime {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.itemRemove {
+  flex-shrink: 0;
+  margin: var(--space-3) var(--space-2) 0 0;
+  padding: 2px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.itemRemove:hover {
+  color: var(--color-text-primary);
+}
+
+/* ── 잠깐 떴다 사라지는 알림 ─────────────────── */
+
+.toastViewport {
+  position: fixed;
+  /* 종 아래에 이어지도록 같은 오른쪽 여백을 쓴다. */
+  top: calc(var(--space-3) + 48px);
+  right: var(--space-4);
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 280px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-left-width: 3px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: toast-in 0.22s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.toastTitle {
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+}
+
+.toastBody {
+  color: var(--color-text-secondary);
+  font-size: var(--text-caption);
+}
+
+/* ── 상태 색 ─────────────────────────────────── */
+
+.success {
+  border-left-color: var(--color-success);
+}
+.info {
+  border-left-color: var(--color-primary);
+}
+.warning {
+  border-left-color: var(--color-warning);
+}
+.error {
+  border-left-color: var(--color-error);
+}
+
+.dot.success {
+  background: var(--color-success);
+}
+.dot.info {
+  background: var(--color-primary);
+}
+.dot.warning {
+  background: var(--color-warning);
+}
+.dot.error {
+  background: var(--color-error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .toast {
+    animation: none;
+  }
+}
+
+/* 모바일은 상단 바 안에 들어가므로 떠 있는 자리를 쓰지 않는다. */
+@media (max-width: 767px) {
+  .toastViewport {
+    top: auto;
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    right: var(--space-3);
+    left: var(--space-3);
+  }
+
+  .toast {
+    width: auto;
+  }
+}
+
+/* 상단 바 안에 놓일 때는 주변 아이콘 버튼과 같은 모양으로 맞춘다. */
+.bellInline {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  backdrop-filter: none;
+  color: var(--color-text-primary);
+}
+
+.bellInline:hover {
+  background: var(--color-surface);
+}

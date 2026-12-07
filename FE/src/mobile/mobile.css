@@ -1,0 +1,67 @@
+/*
+ * 모바일 공통 토큰.
+ *
+ * 데스크톱에는 영향을 주지 않는다 — 여기 있는 건 변수 선언과,
+ * 포인터가 거친(터치) 기기에만 적용되는 규칙뿐이다.
+ */
+:root {
+  /* 노치·홈 인디케이터. viewport-fit=cover 가 있어야 0 이 아닌 값이 들어온다. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* 손가락 하나가 확실히 닿는 최소 크기. iOS HIG 44pt, Material 48dp 중 큰 쪽. */
+  --tap-target: 48px;
+
+  --mobile-gutter: 18px;
+  --bottom-nav-height: 58px;
+  --app-bar-height: 52px;
+
+  /* 하단 고정 요소가 확보해야 할 총 여백 */
+  --bottom-nav-space: calc(var(--bottom-nav-height) + var(--safe-bottom));
+
+  /* 소프트 키보드 높이. useVisualViewport 가 실시간으로 갱신한다. */
+  --keyboard-inset: 0px;
+
+  --mobile-sheet-radius: 22px;
+  --ease-out-native: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (pointer: coarse) {
+  html {
+    /* iOS 가로 회전 시 글자 크기를 제멋대로 키우는 걸 막는다. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    /* 스크롤 끝에서 화면 전체가 딸려 오는 rubber band 를 막는다. */
+    overscroll-behavior-y: none;
+    /* 탭할 때 깜빡이는 회색 사각형 제거 — 네이티브에는 없는 표시다. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* iOS 는 16px 미만 입력창에 포커스가 가면 화면을 확대해 버린다. */
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+
+  /* 터치 기기에서는 hover 가 눌린 뒤에도 남아 붙잡힌 것처럼 보인다. */
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

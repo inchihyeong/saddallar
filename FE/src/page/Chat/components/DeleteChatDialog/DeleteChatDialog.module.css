@@ -1,0 +1,85 @@
+.dialog {
+  width: min(360px, calc(100vw - var(--space-5)));
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  word-break: keep-all;
+  color: var(--color-text-secondary);
+}
+
+.roomTitle {
+  color: var(--color-text-primary);
+  font-weight: var(--font-medium);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-caption);
+  word-break: keep-all;
+  color: var(--color-error);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.cancelButton,
+.confirmButton {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.cancelButton {
+  border: 1px solid var(--color-border);
+  background-color: transparent;
+  color: var(--color-text-primary);
+}
+
+.cancelButton:hover:not(:disabled) {
+  background-color: var(--color-background);
+  border-color: var(--color-text-secondary);
+}
+
+.confirmButton {
+  border: 1px solid var(--color-error);
+  background-color: var(--color-error);
+  color: var(--color-white);
+}
+
+.confirmButton:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.cancelButton:disabled,
+.confirmButton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

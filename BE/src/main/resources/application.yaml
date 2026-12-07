@@ -1,0 +1,189 @@
+spring:
+  application:
+    name: 4dollars
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+
+  data:
+    redis:
+      connect-timeout: ${REDIS_CONNECT_TIMEOUT:2s}
+      timeout: ${REDIS_TIMEOUT:2s}
+
+  kafka:
+    consumer:
+      group-id: ${AI_CHAT_EVENTS_GROUP_ID:backend-ai-events}
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+
+ai:
+  notifications:
+    redis-channel: ${AI_NOTIFICATIONS_REDIS_CHANNEL:ai.chat.notifications}
+    sse-event-name: ${AI_NOTIFICATION_SSE_EVENT_NAME:ai-chat-event}
+  outbox:
+    relay:
+      instance-id: ${OUTBOX_RELAY_INSTANCE_ID:${HOSTNAME:local}}
+      poll-delay-ms: ${AI_OUTBOX_RELAY_POLL_DELAY_MS:500}
+      batch-size: ${AI_OUTBOX_RELAY_BATCH_SIZE:1}
+      lease-duration: ${AI_OUTBOX_RELAY_LEASE_DURATION:30s}
+      publish-timeout: ${AI_OUTBOX_RELAY_PUBLISH_TIMEOUT:12s}
+      max-attempts: ${AI_OUTBOX_RELAY_MAX_ATTEMPTS:10}
+      base-backoff: ${AI_OUTBOX_RELAY_BASE_BACKOFF:1s}
+      max-backoff: ${AI_OUTBOX_RELAY_MAX_BACKOFF:60s}
+  job-watchdog:
+    fixed-delay-ms: ${AI_JOB_WATCHDOG_DELAY_MS:5000}
+    batch-size: ${AI_JOB_WATCHDOG_BATCH_SIZE:50}
+
+oauth:
+  google:
+    token-uri: https://oauth2.googleapis.com/token
+    user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+
+logging:
+  level:
+    root: INFO
+
+order:
+  guard:
+    # 주문을 내보낼지 여부. false 면 코드 변경 없이(환경변수 수정 + 파드 재시작) 주문만 막는다.
+    enabled: ${ORDER_GUARD_ENABLED:true}
+    # 주문 한 건이 넘을 수 없는 금액(원). 0 이면 한도를 두지 않는다.
+    max-amount: ${ORDER_MAX_AMOUNT:1000000}
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-exp-ms: 1800000
+  refresh-exp-ms: 1209600000
+
+ib:
+  kis:
+    connect-timeout: ${KIS_CONNECT_TIMEOUT:3s}
+    read-timeout: ${KIS_READ_TIMEOUT:10s}
+    order-reconciliation:
+      lease-duration: ${KIS_ORDER_RECONCILIATION_LEASE_DURATION:2m}
+      retry-base-delay: ${KIS_ORDER_RECONCILIATION_RETRY_BASE_DELAY:2s}
+      retry-max-delay: ${KIS_ORDER_RECONCILIATION_RETRY_MAX_DELAY:1m}
+      rate-limit-delay: ${KIS_ORDER_RECONCILIATION_RATE_LIMIT_DELAY:30s}
+      not-found-delay: ${KIS_ORDER_RECONCILIATION_NOT_FOUND_DELAY:2s}
+      settle-probe-delay: ${KIS_ORDER_RECONCILIATION_SETTLE_PROBE_DELAY:2s}
+      settle-probe-max-count: ${KIS_ORDER_RECONCILIATION_SETTLE_PROBE_MAX_COUNT:2}
+      final-probe-delay: ${KIS_ORDER_RECONCILIATION_FINAL_PROBE_DELAY:5s}
+      scheduler:
+        enabled: ${ORDER_RECONCILIATION_SCHEDULER_ENABLED:true}
+        poll-delay: ${ORDER_RECONCILIATION_POLL_DELAY:1s}
+        poll-initial-delay: ${ORDER_RECONCILIATION_POLL_INITIAL_DELAY:5s}
+        lease-recovery-delay: ${ORDER_RECONCILIATION_LEASE_RECOVERY_DELAY:10s}
+        lease-recovery-initial-delay: ${ORDER_RECONCILIATION_LEASE_RECOVERY_INITIAL_DELAY:10s}
+        repair-delay: ${ORDER_RECONCILIATION_REPAIR_DELAY:30s}
+        repair-initial-delay: ${ORDER_RECONCILIATION_REPAIR_INITIAL_DELAY:15s}
+        max-claims-per-tick: ${ORDER_RECONCILIATION_MAX_CLAIMS_PER_TICK:1}
+        lease-recovery-batch-size: ${ORDER_RECONCILIATION_LEASE_RECOVERY_BATCH_SIZE:50}
+        repair-batch-size: ${ORDER_RECONCILIATION_REPAIR_BATCH_SIZE:50}
+    order-notification:
+      write-enabled: ${ORDER_NOTIFICATION_WRITE_ENABLED:false}
+      publisher-enabled: ${ORDER_NOTIFICATION_PUBLISHER_ENABLED:false}
+      relay-enabled: ${ORDER_NOTIFICATION_RELAY_ENABLED:${ORDER_NOTIFICATION_PUBLISHER_ENABLED:false}}
+      subscriber-enabled: ${ORDER_NOTIFICATION_SUBSCRIBER_ENABLED:${ORDER_NOTIFICATION_PUBLISHER_ENABLED:false}}
+      instance-id: ${ORDER_NOTIFICATION_PUBLISHER_INSTANCE_ID:${HOSTNAME:local}}
+      redis-channel: ${ORDER_NOTIFICATION_REDIS_CHANNEL:order.notifications}
+      sse-event-name: ${ORDER_NOTIFICATION_SSE_EVENT_NAME:order-state-event}
+      poll-delay-ms: ${ORDER_NOTIFICATION_PUBLISHER_POLL_DELAY_MS:500}
+      batch-size: ${ORDER_NOTIFICATION_PUBLISHER_BATCH_SIZE:50}
+      lease-duration: ${ORDER_NOTIFICATION_PUBLISHER_LEASE_DURATION:30s}
+      max-attempts: ${ORDER_NOTIFICATION_PUBLISHER_MAX_ATTEMPTS:10}
+      retry-base-delay: ${ORDER_NOTIFICATION_PUBLISHER_RETRY_BASE_DELAY:1s}
+      retry-max-delay: ${ORDER_NOTIFICATION_PUBLISHER_RETRY_MAX_DELAY:30s}
+
+account:
+  coordination:
+    pool:
+      maximum-size: ${KIS_COORDINATION_POOL_MAX_SIZE:3}
+      minimum-idle: ${KIS_COORDINATION_POOL_MIN_IDLE:0}
+      connection-timeout: ${KIS_COORDINATION_POOL_CONNECTION_TIMEOUT:1s}
+    operation-wait-duration: ${KIS_COORDINATION_OPERATION_WAIT_DURATION:2s}
+  token-refresh:
+    lock-wait-duration: ${TOKEN_REFRESH_LOCK_WAIT_DURATION:2s}
+    poll-interval: ${TOKEN_REFRESH_POLL_INTERVAL:100ms}
+  connection:
+    resilience:
+      kis:
+        real:
+          bulkhead:
+            max-concurrent-calls: ${KIS_REAL_VALIDATION_MAX_CONCURRENT_CALLS:10}
+            max-wait-duration: ${KIS_REAL_VALIDATION_MAX_WAIT_DURATION:0s}
+          circuit-breaker:
+            sliding-window-size: ${KIS_REAL_CIRCUIT_SLIDING_WINDOW_SIZE:10}
+            minimum-number-of-calls: ${KIS_REAL_CIRCUIT_MINIMUM_CALLS:5}
+            failure-rate-threshold: ${KIS_REAL_CIRCUIT_FAILURE_RATE_THRESHOLD:50}
+            wait-duration-in-open-state: ${KIS_REAL_CIRCUIT_OPEN_WAIT_DURATION:30s}
+        demo:
+          bulkhead:
+            max-concurrent-calls: ${KIS_DEMO_VALIDATION_MAX_CONCURRENT_CALLS:10}
+            max-wait-duration: ${KIS_DEMO_VALIDATION_MAX_WAIT_DURATION:0s}
+          circuit-breaker:
+            sliding-window-size: ${KIS_DEMO_CIRCUIT_SLIDING_WINDOW_SIZE:10}
+            minimum-number-of-calls: ${KIS_DEMO_CIRCUIT_MINIMUM_CALLS:5}
+            failure-rate-threshold: ${KIS_DEMO_CIRCUIT_FAILURE_RATE_THRESHOLD:50}
+            wait-duration-in-open-state: ${KIS_DEMO_CIRCUIT_OPEN_WAIT_DURATION:30s}
+      redis:
+        retry:
+          max-attempts: ${REDIS_TOKEN_RETRY_MAX_ATTEMPTS:2}
+          wait-duration: ${REDIS_TOKEN_RETRY_WAIT_DURATION:50ms}
+        circuit-breaker:
+          sliding-window-size: ${REDIS_CIRCUIT_SLIDING_WINDOW_SIZE:10}
+          minimum-number-of-calls: ${REDIS_CIRCUIT_MINIMUM_CALLS:5}
+          failure-rate-threshold: ${REDIS_CIRCUIT_FAILURE_RATE_THRESHOLD:50}
+          wait-duration-in-open-state: ${REDIS_CIRCUIT_OPEN_WAIT_DURATION:30s}
+
+management:
+  server:
+    port: 8081
+
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+
+  endpoint:
+    prometheus:
+      enabled: true
+
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      minimum-expected-value:
+        http.server.requests: 1ms
+      maximum-expected-value:
+        http.server.requests: 10s
+
+app:
+  cors:
+    allowed-origins: []
+  # Loopback warm-up before readiness (see WarmupRunner). Off by default; prod turns it on.
+  warmup:
+    enabled: ${APP_WARMUP_ENABLED:false}
+    duration: ${APP_WARMUP_DURATION:20s}
+    concurrency: ${APP_WARMUP_CONCURRENCY:4}
+    path: /api/v1/chats

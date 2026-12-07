@@ -1,0 +1,55 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+
+metadata:
+  name: saddallar-db
+  namespace: saddallar
+
+spec:
+  # Safe base default. Deployments must use environments/dev, never this base.
+  instances: 1
+
+  imageName: ghcr.io/cloudnative-pg/postgresql:16-minimal-trixie
+
+  affinity:
+    nodeSelector:
+      database: postgres
+
+  bootstrap:
+    initdb:
+      database: saddallar
+      owner: saddallar_app
+      secret:
+        name: saddallar-db-app
+
+  # Read-only runtime verification identity (verify-cnpg-runtime.sh).
+  # pg_monitor only: no write, reload, or replication privilege. The password
+  # comes from the operator-created Secret described in README.md.
+  managed:
+    roles:
+      - name: saddallar_monitor
+        ensure: present
+        comment: CNPG runtime verifier (read-only)
+        login: true
+        inRoles:
+          - pg_monitor
+        superuser: false
+        createdb: false
+        createrole: false
+        replication: false
+        bypassrls: false
+        connectionLimit: 3
+        passwordSecret:
+          name: saddallar-db-monitor
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+  storage:
+    size: 10Gi
+    storageClass: local-path

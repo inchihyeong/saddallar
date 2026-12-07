@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sadalla.local/contracts/agent-response.v0.1.schema.json",
+  "title": "AgentResponseMessage (PROPOSED v0.1.0)",
+  "description": "agent-server -> BE MQ 응답 봉투. result 는 app/schemas.py::AgentResult 에서 만들어진다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "correlationId", "traceId", "producedAt", "attempt", "session", "status"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "0.1.0" },
+    "requestId": { "type": "string", "format": "uuid", "description": "요청의 requestId 를 그대로 되돌린다." },
+    "correlationId": { "type": "string", "minLength": 1 },
+    "traceId": { "type": "string", "minLength": 1 },
+    "producedAt": { "type": "string", "format": "date-time" },
+    "attempt": { "type": "integer", "minimum": 1, "description": "이 응답을 만든 요청 메시지의 attempt." },
+    "replayed": {
+      "type": "boolean",
+      "default": false,
+      "description": "중복 전달을 감지해 저장된 결과를 다시 발행한 응답. 그래프를 다시 실행하지 않았다."
+    },
+    "session": {
+      "allOf": [
+        { "$ref": "session-binding.v0.1.schema.json" },
+        {
+          "required": ["threadId"],
+          "properties": { "threadId": { "type": "string", "minLength": 1 } }
+        }
+      ],
+      "description": "응답의 threadId 는 항상 채워진다(요청이 null 이었으면 agent-server가 만든 값)."
+    },
+    "status": { "type": "string", "enum": ["ok", "error"] },
+    "result": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["reply"],
+      "properties": {
+        "reply": { "type": "string", "description": "사용자에게 보여줄 한국어 응답." },
+        "approval": {
+          "oneOf": [
+            { "$ref": "order-approval.v0.1.schema.json" },
+            { "type": "null" }
+          ],
+          "default": null,
+          "description": "이번 턴에 create_order_draft 가 성공했을 때만 채워진다."
+        }
+      }
+    },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "SCHEMA_INVALID",
+            "UNSUPPORTED_VERSION",
+            "SESSION_BINDING_MISMATCH",
+            "DEADLINE_EXCEEDED",
+            "SESSION_BUSY",
+            "INTERNAL"
+          ],
+          "description": "MQ 계층 오류만 담는다. agent 내부 열화(타임아웃/MCP 장애)는 현재 status=ok 의 reply 로 나간다."
+        },
+        "message": { "type": "string", "minLength": 1 },
+        "retryable": { "type": "boolean" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "ok" } }, "required": ["status"] },
+      "then": { "required": ["result"], "properties": { "result": { "type": "object" }, "error": { "type": "null" } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "error" } }, "required": ["status"] },
+      "then": { "required": ["error"], "properties": { "error": { "type": "object" }, "result": { "type": "null" } } }
+    }
+  ]
+}

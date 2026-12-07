@@ -1,0 +1,467 @@
+/*
+ * 모바일 대화 화면.
+ *
+ * 세로 구조: 헤더(고정) · 본문(스크롤) · 입력창(고정).
+ * 본문만 굴러가고 헤더와 입력창은 자리를 지킨다 — 네이티브 메신저의 기본 골격이다.
+ */
+.page {
+  /* dvh 라야 주소창이 접히고 펴질 때 높이가 따라온다. vh 는 접힌 상태로 고정돼 잘린다. */
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-background);
+}
+
+/* ---------- 헤더 ---------- */
+
+.header {
+  flex-shrink: 0;
+  display: grid;
+  /* 오른쪽은 알림·새 대화 두 개가 들어가므로 내용만큼 넓힌다. */
+  grid-template-columns: var(--tap-target) 1fr auto;
+  align-items: center;
+  height: calc(var(--app-bar-height) + var(--safe-top));
+  padding: var(--safe-top) 4px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 6%);
+  background: rgb(8 8 11 / 85%);
+  backdrop-filter: blur(16px);
+}
+
+.headerTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.headerButton {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 12px;
+  color: #e6e6ee;
+  background: transparent;
+}
+
+.headerButton:active { background: rgb(255 255 255 / 7%); }
+
+.headerActions {
+  display: flex;
+  align-items: center;
+}
+
+/* ---------- 새 대화 ---------- */
+
+.intro {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 26px;
+  padding: 0 var(--mobile-gutter);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.introTop { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+.introLogo { width: 58px; height: 58px; }
+
+.introTop h2 { margin: 4px 0 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.7px; }
+.introTop p {
+  margin: 0;
+  max-width: 20rem;
+  color: var(--color-text-secondary);
+  font-size: 0.9063rem;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  /* 카드 높이를 고정해야 옆으로 넘길 때 줄 수가 달라도 덜컹이지 않는다. */
+  min-height: 84px;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 16px;
+  color: #dcdce6;
+  background: #111116;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.suggestion:active { transform: scale(0.98); background: #16161d; color: var(--color-white); }
+.suggestion svg { flex-shrink: 0; color: currentColor; }
+
+/* ---------- 메시지 ---------- */
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  /* 대화 끝에서 당겨도 페이지 전체가 따라 늘어나지 않게 한다. */
+  overscroll-behavior-y: contain;
+}
+
+.messagesInner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px var(--mobile-gutter) 8px;
+}
+
+.messageList { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+
+.dateDivider {
+  align-self: center;
+  margin: 6px 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: #8a8a99;
+  background: rgb(255 255 255 / 5%);
+  font-size: 0.7188rem;
+}
+
+.olderSlot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  color: #7f7f8e;
+  font-size: 0.7813rem;
+}
+
+.olderSentinel { width: 100%; height: 1px; }
+
+.emptyConversation {
+  margin: 40px 0;
+  text-align: center;
+  color: #7f7f8e;
+  font-size: 0.875rem;
+}
+
+.inlineRetry {
+  align-self: center;
+  min-height: var(--tap-target);
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 12px;
+  color: #b5acf9;
+  background: transparent;
+  font-size: 0.875rem;
+}
+
+/* ---------- 입력창 ---------- */
+
+/*
+ * 키보드가 없을 땐 탭바 위에, 키보드가 올라오면 키보드 위에 앉는다.
+ * 둘 중 큰 값만 비우면 되므로 상태 분기 없이 max() 한 번으로 끝난다.
+ */
+.composerBar {
+  flex-shrink: 0;
+  padding: 8px var(--mobile-gutter);
+  padding-bottom: calc(8px + max(var(--tabbar-space, 0px), var(--keyboard-inset)));
+  border-top: 1px solid rgb(255 255 255 / 6%);
+  background: rgb(8 8 11 / 92%);
+  backdrop-filter: blur(16px);
+  transition: padding-bottom 0.18s ease;
+}
+
+/* ---------- 시트 내부 ---------- */
+
+.sheetState { margin: 0; color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.7; word-break: keep-all; }
+.sheetState strong { color: var(--color-text-primary); }
+
+/* ---------- 서랍 ---------- */
+
+.drawerTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.drawerBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.drawerBrand img { width: 26px; height: 26px; }
+
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 6%);
+}
+
+.searchField > svg { flex-shrink: 0; color: #8a8a99; }
+
+.searchField input {
+  flex: 1;
+  min-width: 0;
+  /* 검색창도 손가락으로 눌러야 하고, 16px 미만이면 iOS 가 화면을 확대한다. */
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  /* 16px 아래로 내려가면 iOS 가 포커스 때 화면을 확대한다. rem 이 작아져도 바닥은 지킨다. */
+  font-size: max(1rem, 16px);
+}
+
+.searchField input:focus { outline: none; }
+.searchField input::placeholder { color: #75758a; }
+.searchField input::-webkit-search-cancel-button { display: none; }
+
+.searchField > button {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  color: #8a8a99;
+  background: rgb(255 255 255 / 8%);
+}
+
+.drawerState { margin: 14px 4px; color: #8a8a99; font-size: 0.875rem; line-height: 1.7; word-break: keep-all; }
+
+/* 서랍 바닥의 기본 동작. 목록을 보다가 바로 새 대화로 갈 수 있게 늘 같은 자리에 둔다. */
+.drawerNewChat {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 999px;
+  color: white;
+  background: var(--color-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.drawerNewChat:active { transform: scale(0.98); background: #4f41d8; }
+
+.drawerIconButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 999px;
+  color: #c6c6d2;
+  background: transparent;
+}
+
+.drawerIconButton:active { background: rgb(255 255 255 / 7%); }
+
+.roomList { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+
+.roomList > li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 13px;
+}
+
+.roomList > li + li { margin-top: 2px; }
+.roomActive { background: rgb(91 76 240 / 14%); }
+
+.roomButton {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  /* 목록 한 줄이 그대로 터치 영역이 된다. */
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: #dedee6;
+  text-align: left;
+}
+
+.roomButton:active { background: rgb(255 255 255 / 5%); }
+
+.roomTitle {
+  width: 100%;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.roomDate { color: #75758a; font-size: 0.75rem; }
+
+.roomMenuButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 12px;
+  color: #8a8a99;
+  background: transparent;
+}
+
+.roomMenuButton:active { background: rgb(255 255 255 / 7%); }
+.roomMenuButton:disabled { opacity: 0.4; }
+
+.roomsSentinel {
+  display: flex;
+  justify-content: center;
+  min-height: 34px;
+  color: #75758a;
+  font-size: 0.7813rem;
+}
+
+.menuList { display: flex; flex-direction: column; gap: 2px; padding-bottom: 8px; }
+
+.menuList button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: #dedee6;
+  font-size: 0.9688rem;
+  text-align: left;
+}
+
+.menuList button:active { background: rgb(255 255 255 / 6%); }
+.menuList button:disabled { opacity: 0.5; }
+.menuList button svg { color: #9696a5; flex-shrink: 0; }
+.menuDanger, .menuDanger svg { color: #f17c84 !important; }
+
+.sheetField { display: flex; flex-direction: column; gap: 8px; }
+.sheetField > span { color: #c7c7d1; font-size: 0.8125rem; }
+
+.sheetField input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 15px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 13px;
+  color: var(--color-text-primary);
+  background: #0e0e13;
+  /* 16px 아래로 내려가면 iOS 가 포커스 때 화면을 확대한다. rem 이 작아져도 바닥은 지킨다. */
+  font-size: max(1rem, 16px);
+}
+
+.sheetField input:focus { outline: none; border-color: #8278f4; background: #12121a; }
+
+.sheetPrimary, .sheetGhost, .sheetDanger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.sheetPrimary { color: white; background: var(--color-primary); }
+.sheetGhost { color: #ddd8ff; background: rgb(255 255 255 / 7%); }
+.sheetDanger { color: white; background: #d9434a; }
+.sheetPrimary:disabled, .sheetGhost:disabled, .sheetDanger:disabled { opacity: 0.55; }
+.sheetPrimary:active, .sheetGhost:active, .sheetDanger:active { transform: scale(0.98); }
+
+/* ---------- 서랍 상단 요약 ---------- */
+
+.drawerSummary { display: flex; flex-direction: column; gap: 8px; margin: 2px 2px 16px; }
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  /* 카드 전체가 하나의 터치 대상이다. */
+  min-height: 82px;
+  padding: 13px 14px;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 15px;
+  background: #1d1d24;
+  color: #dedee6;
+  text-align: left;
+}
+
+.summaryCard:active { transform: scale(0.985); background: #22222b; }
+
+.summaryHead {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8f8f9f;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.summaryCard strong {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.summaryHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #82828f;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.summaryHint svg { flex-shrink: 0; color: #6a6a7a; }
+.up { color: var(--color-rise); font-weight: 650; }
+.down { color: var(--color-fall); font-weight: 650; }
+
+.drawerSectionLabel {
+  margin: 0 6px 6px;
+  color: #75758a;
+  font-size: 0.75rem;
+  font-weight: 600;
+}

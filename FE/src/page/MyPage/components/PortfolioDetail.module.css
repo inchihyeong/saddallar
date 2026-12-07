@@ -1,0 +1,137 @@
+/*
+ * 아래 p 규칙들은 전부 .detail 로 한 단계 감싼다.
+ *
+ * 이 컴포넌트는 데스크톱에서 MyPage 의 .dialog 안에 들어가는데, 거기에
+ * `.dialog p { color: var(--muted) }` 라는 포괄 규칙이 있다. 특정도가 (0,1,1) 이라
+ * `.up`·`.down` 같은 한 겹짜리 클래스(0,1,0)를 이겨서 등락 색이 회색으로 눌린다.
+ * .detail 을 앞에 붙이면 (0,2,0) 이 되어 어느 스타일시트가 먼저 로드되든 이긴다.
+ */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- 헤드라인 ---------- */
+
+.headline { display: flex; flex-direction: column; gap: 4px; }
+.headline > span { color: #8f8f9d; font-size: 0.8125rem; }
+
+.headline strong {
+  font-size: 1.625rem;
+  font-weight: 750;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail .headline p { margin: 0; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.detail .up { color: var(--color-rise); }
+.detail .down { color: var(--color-fall); }
+
+/* ---------- 차트 + 범례 ---------- */
+
+.chartRow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  /* 좁으면 범례가 도넛 아래로 내려간다 — 가로로 우겨넣으면 이름이 잘린다. */
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.legend {
+  flex: 1 1 11rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; }
+
+.swatch {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legendName {
+  flex: 1;
+  min-width: 0;
+  color: #dcdce6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.legendValue { color: #9a9aab; font-variant-numeric: tabular-nums; }
+
+/* ---------- 현금 요약 ---------- */
+
+.cashRow {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid rgb(255 255 255 / 7%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 3%);
+}
+
+.cashRow > div { flex: 1; min-width: 0; }
+.cashRow dt { margin-bottom: 4px; color: #82828f; font-size: 0.6875rem; white-space: nowrap; }
+
+.cashRow dd {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 보유 종목 표 ---------- */
+
+.tableHeading { margin: 0; font-size: 0.875rem; font-weight: 600; color: #c7c7d1; }
+
+/* 화면이 좁아도 표만 가로로 굴러가고 페이지는 흔들리지 않는다. */
+.tableWrap { overflow-x: auto; margin: -4px; padding: 4px; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+
+.table th, .table td {
+  padding: 10px 8px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.table thead th {
+  color: #82828f;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+}
+
+.table thead th:first-child, .table tbody th { text-align: left; }
+.table tbody tr + tr th, .table tbody tr + tr td { border-top: 1px solid rgb(255 255 255 / 5%); }
+
+.table tbody th { font-weight: 500; padding-left: 0; }
+.table tbody td:last-child, .table thead th:last-child { padding-right: 0; font-weight: 650; }
+
+.name { display: block; color: #dedee6; }
+.symbol { display: block; margin-top: 2px; color: #74748a; font-size: 0.6875rem; }
+
+.detail .empty { margin: 0; color: #82828f; font-size: 0.875rem; }
+
+.detail .note {
+  margin: 0;
+  color: #74748a;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  word-break: keep-all;
+}

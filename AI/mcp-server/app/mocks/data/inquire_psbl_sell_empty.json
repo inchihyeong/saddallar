@@ -1,0 +1,21 @@
+{
+  "_note": "미보유 종목 조회 시 KIS 실응답. rt_cd=0 이고 값만 전부 0 이다. 에러가 아니다. 2026-09-04 실수집.",
+  "output": {
+    "pdno": "000000",
+    "prdt_name": "",
+    "buy_qty": "0",
+    "sll_qty": "0",
+    "cblc_qty": "0",
+    "nsvg_qty": "0",
+    "ord_psbl_qty": "0",
+    "pchs_avg_pric": "0.0000",
+    "pchs_amt": "0",
+    "now_pric": "0",
+    "evlu_amt": "0",
+    "evlu_pfls_amt": "0",
+    "evlu_pfls_rt": "0.00"
+  },
+  "rt_cd": "0",
+  "msg_cd": "KIOK0420",
+  "msg1": "정상적으로 조회되었습니다"
+}

@@ -1,0 +1,13 @@
+{
+  "_why": "응답의 threadId 는 항상 채워져야 한다. 비면 BE가 다음 턴을 이어붙일 키를 잃는다.",
+  "schemaVersion": "0.1.0",
+  "requestId": "0f9c2a41-7b3e-4d2a-9c1b-5a6d8e0f1234",
+  "correlationId": "0f9c2a41-7b3e-4d2a-9c1b-5a6d8e0f1234",
+  "traceId": "b7c1d2e3f4a5",
+  "producedAt": "2026-09-09T14:03:18+09:00",
+  "attempt": 1,
+  "session": { "userId": "u_10482", "chatId": "chat_5f2c9a", "threadId": null, "env": "demo" },
+  "status": "ok",
+  "result": { "reply": "안녕하세요.", "approval": null },
+  "error": null
+}

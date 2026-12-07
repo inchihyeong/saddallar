@@ -1,0 +1,38 @@
+{
+  "metrics": {
+    "http_reqs": {
+      "count": 63,
+      "rate": 1.0463350885822569
+    },
+    "checks{phase:load}": {
+      "passes": 61,
+      "fails": 0,
+      "value": 1,
+      "thresholds": {
+        "rate>=0.999": false
+      }
+    },
+    "http_req_failed{phase:load}": {
+      "passes": 0,
+      "fails": 61,
+      "value": 0,
+      "thresholds": {
+        "rate<0.001": false
+      }
+    },
+    "sre_successful_requests": {
+      "count": 61,
+      "rate": 1.0131181016431376
+    },
+    "sre_successful_request_duration{phase:load}": {
+      "p(50)": 45.348492,
+      "p(95)": 88.601013,
+      "p(99)": 93.4136344,
+      "max": 96.083869,
+      "thresholds": {
+        "p(95)<300": false,
+        "p(99)<500": false
+      }
+    }
+  }
+}

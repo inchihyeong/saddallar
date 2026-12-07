@@ -1,0 +1,20 @@
+{
+  "output": {
+    "pdno": "005930",
+    "prdt_name": "삼성전자",
+    "buy_qty": "2",
+    "sll_qty": "0",
+    "cblc_qty": "10",
+    "nsvg_qty": "0",
+    "ord_psbl_qty": "8",
+    "pchs_avg_pric": "240000.0000",
+    "pchs_amt": "2400000",
+    "now_pric": "253500",
+    "evlu_amt": "2535000",
+    "evlu_pfls_amt": "135000",
+    "evlu_pfls_rt": "5.63"
+  },
+  "rt_cd": "0",
+  "msg_cd": "KIOK0420",
+  "msg1": "정상적으로 조회되었습니다"
+}

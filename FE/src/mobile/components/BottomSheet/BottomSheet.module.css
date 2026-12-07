@@ -1,0 +1,93 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: flex-end;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgb(0 0 0 / 62%);
+  backdrop-filter: blur(3px);
+  /* 투명도는 컴포넌트가 인라인으로 준다 — 끌어내린 거리에 따라 같이 옅어져야 해서다. */
+  transition: opacity 0.24s ease;
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  border-top-left-radius: var(--mobile-sheet-radius);
+  border-top-right-radius: var(--mobile-sheet-radius);
+  background: #16161c;
+  box-shadow: 0 -18px 60px rgb(0 0 0 / 55%);
+  /*
+   * transform 과 transition 은 여기서 선언하지 않는다.
+   *
+   * CSS animation 은 캐스케이드에서 인라인 스타일을 이긴다. 등장을 @keyframes 로
+   * 두면 fill-mode 때문에 끝난 뒤에도 그 transform 이 계속 이겨서, 손으로 끌 때
+   * 넣는 transform 이 화면에 반영되지 않는다. 등장부터 드래그까지 전부 컴포넌트가
+   * 인라인으로 준다.
+   */
+  will-change: transform;
+  /* 시트 자체가 스크롤되지 않게 해야 안쪽 목록만 굴러간다. */
+  overscroll-behavior: contain;
+}
+
+.sheet.full { height: 92dvh; max-height: 92dvh; }
+
+/* 손잡이. 여기만 드래그를 받는다 — 본문에서 끌면 목록 스크롤과 싸운다. */
+.grip {
+  flex-shrink: 0;
+  padding: 10px var(--mobile-gutter) 6px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.gripBar {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 20%);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 12px var(--mobile-gutter) 4px;
+}
+
+/*
+ * 하단 고정 영역. 키보드가 올라오면 --keyboard-inset 만큼 밀려 올라가
+ * 저장 버튼이 키보드 뒤로 숨지 않는다. 키보드가 없을 땐 홈 인디케이터를 피한다.
+ */
+.footer {
+  flex-shrink: 0;
+  display: flex;
+  gap: 10px;
+  padding: 12px var(--mobile-gutter);
+  padding-bottom: calc(12px + max(var(--safe-bottom), var(--keyboard-inset)));
+  border-top: 1px solid rgb(255 255 255 / 7%);
+  background: #16161c;
+  transition: padding-bottom 0.2s ease;
+}
+
+.footer > * { flex: 1; }

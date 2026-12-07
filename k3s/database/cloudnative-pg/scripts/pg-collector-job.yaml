@@ -1,0 +1,91 @@
+# Generic read-only PostgreSQL collector Job, rendered by pg-collector.sh
+# (job name, database, SQL file). It runs one checked-in SELECT as
+# saddallar_monitor and prints a single JSON line between markers. It never
+# writes, reloads, or alters. Used by the CNPG runtime verifier and the
+# Flyway schema version check.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: __JOB_NAME__
+  namespace: saddallar
+  labels:
+    app.kubernetes.io/name: pg-read-collector
+    app.kubernetes.io/managed-by: gitlab-ci
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  ttlSecondsAfterFinished: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pg-read-collector
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        saddallar-role: app
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 26
+        runAsGroup: 26
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: collect
+          # CNPG PostgreSQL 16 operand image (psql 16), pinned by index digest.
+          image: ghcr.io/cloudnative-pg/postgresql@sha256:0b3082c00f138c3d859bf495bccf77785a61ca03f876a72ca6826a6d9df5f528
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              echo PG_COLLECT_JSON_BEGIN
+              psql -X -A -t -v ON_ERROR_STOP=1 -c "$COLLECT_SQL"
+              echo PG_COLLECT_JSON_END
+          env:
+            - name: PGHOST
+              value: saddallar-db-rw
+            - name: PGPORT
+              value: "5432"
+            - name: PGDATABASE
+              value: __DATABASE__
+            - name: PGSSLMODE
+              value: require
+            - name: PGCONNECT_TIMEOUT
+              value: "5"
+            - name: PGAPPNAME
+              value: __APPNAME__
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: saddallar-db-monitor
+                  key: username
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: saddallar-db-monitor
+                  key: password
+            - name: COLLECT_SQL
+              # Filled by pg-collector.sh from a checked-in SQL file.
+              value: __COLLECT_SQL__
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
