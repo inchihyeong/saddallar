@@ -1,134 +1,197 @@
-# 사달라
+# 사달라 (SADALLAR)
 
-**채팅으로 국내 주식을 조회하고 주문을 준비하는 서비스**
+![사달라 — 대화로 조회하고, 확인한 뒤 주문하는 AI 투자 도우미](docs/readme/cover.webp)
 
-사달라는 종목 시세, 시장 뉴스, 보유 자산을 대화 한 곳에서 확인하는 주식 서비스입니다. 사용자는 종목명이나 일상적인 표현으로 질문하고, 연결한 한국투자증권 계좌의 잔고와 보유 종목을 조회할 수 있습니다. 매수·매도 요청을 받으면 AI가 주문 조건을 정리해 승인안을 만들고, 사용자가 내용을 확인해 승인하면 백엔드가 주문을 제출합니다.
+![React, Spring Boot, LangGraph, Kafka 기술 배지](docs/readme/tech-badges.webp)
 
-## 목차
+SSAFY 특화 프로젝트 · 국내 주식 시세·계좌 조회와 주문 준비
 
-- [주요 기능](#주요-기능)
-- [서비스 아키텍처](#서비스-아키텍처)
-- [AI 구현](#ai-구현)
-- [검증 및 실행](#검증-및-실행)
-- [기술 스택](#기술-스택)
-- [Commit Message 규칙](#commit-message-규칙)
+| 팀 규모 | 내 역할 |
+| --- | --- |
+| 인원 6명 | 팀장 및 LangGraph 기반 멀티 에이전트 설계 및 구현 |
+
+[프로젝트 소개](#프로젝트-소개) · [주요 기능](#주요-기능) · [내가 맡은 작업](#내가-맡은-작업)\
+[기술 스택](#기술-스택) · [로컬 실행](#로컬-실행) · [관련 자료](#관련-자료)
+
+## 프로젝트 소개
+
+국내 주식에 익숙하지 않은 투자자는 종목 시세와 뉴스를 찾고, 계좌 잔고와 보유 종목을 확인하고, 주문 조건을 입력할 때마다 여러 화면을 오가야 합니다. 사달라는 이 과정을 하나의 대화로 이어 줍니다. “삼성전자 주식 얼마야?”처럼 평소 쓰는 말로 물으면 필요한 데이터를 찾아 보여 주고, 매수·매도를 요청하면 주문 승인안을 준비합니다.
+
+![사용 흐름 — 계좌 연결, 채팅 요청, 주문 승인, 상태 확인](docs/readme/service-flow.webp)
+
+Google로 로그인하고 한국투자증권 계좌를 연결합니다. 채팅으로 시세를 묻거나 매수·매도를 요청합니다. 주문하려면 승인안의 종목·수량·가격 조건을 확인하고 최종 승인합니다. 접수와 체결 상태는 **주문·체결 내역**에서 확인합니다.
+
+서버는 채팅 요청을 Kafka로 AI 워커에 전달합니다. LangGraph는 요청에 맞는 도구를 골라 한국투자증권 Open API의 시세·계좌 데이터나 GMS 웹 검색 결과를 가져옵니다. 백엔드는 채팅 진행 이벤트를 SSE로 웹에 전달하고, 승인된 주문을 증권사에 제출합니다. [채팅 이벤트 계약](AI/contracts/README.md) · [주문 실행 계약](docs/order-execution.md)
 
 ## 주요 기능
 
-| 기능 | 제공하는 정보와 동작 | 질문 예시 |
-| --- | --- | --- |
-| 종목 조회 | 현재가·종가, 기본 정보, 기간별 주가 추세, 증권사 투자의견 | “삼성전자 주식 얼마야?” |
-| 시장 동향 | 코스피·코스닥 지수, 상승률·하락률 상위 종목 | “오늘 코스피 어때?” |
-| 계좌·포트폴리오 | 예수금, 보유 종목, 평가 수익률, 종목별 비중 | “내 포트폴리오 너무 한쪽에 쏠려 있어?” |
-| 뉴스 | 종목·시장·산업 기사 검색, 출처를 포함한 요약, 관련 종목에 미칠 수 있는 영향 설명 | “삼성전자 최신 뉴스 알려줘” |
-| 주문 | 매수·매도 승인안 생성, 주문 가능 수량 및 체결·미체결 조회 | “삼성전자 10주 시장가로 사줘” |
-| 금융 개념 | PER·PBR·시가총액·시장가 등 주식 용어 설명 | “PER이 뭐야?” |
-
-## 서비스 아키텍처
-
-```mermaid
-flowchart TD
-    Web["웹 클라이언트"] -->|채팅 및 주문 API| Backend["Spring Boot 백엔드"]
-    Backend -->|채팅 알림 SSE| Web
-    Backend -->|대화 요청| Kafka["Kafka"]
-    Kafka -->|ai.chat.request| Agent["AI 워커 · LangGraph"]
-    Agent -->|ai.chat.events| Kafka
-    Kafka -->|진행 상태와 결과| Backend
-    Agent -->|모델 호출 및 웹 검색| GMS["GMS"]
-    Agent -->|도구 호출| MCP["MCP 서버"]
-    MCP -->|시세와 계좌 데이터 조회| KIS["한국투자증권 KIS API"]
-    Backend -->|사용자가 승인한 주문 제출| KIS
-```
-
-백엔드는 채팅과 주문 상태를 관리합니다. AI 워커는 Kafka로 받은 요청을 LangGraph에서 실행하고 진행 상태와 결과를 이벤트로 반환합니다. MCP 서버는 종목·시세·계좌 조회와 주문 승인안 생성을 도구로 제공합니다. 뉴스 검색은 GMS의 웹 검색을 사용합니다.
-
-[AI 이벤트 계약](AI/contracts/README.md) · [배포 및 운영 문서](docs/runtime-deploy-operation.md)
-
-## AI 구현
-
-**담당 기여 · LangGraph 기반 멀티 에이전트 설계 및 구현**
-
-하나의 `StateGraph`에서 라우터가 최근 대화와 현재 요청을 읽고 담당 기능을 선택합니다. 주문 승인안 생성, 종목 분석, 포트폴리오, 뉴스에는 검증과 조회 순서가 정해진 워크플로를 구성했습니다. 시장 동향과 주문 조회에는 도구 결과에 따라 다음 조회를 선택할 수 있는 ReAct 루프를 적용했습니다.
-
-### 요청 라우팅과 상태 관리
-
-```mermaid
-flowchart TD
-    Input["현재 요청과 최근 대화"] --> Router["의도 라우터"]
-    Router --> Order["주문"]
-    Router --> Analysis["종목 분석 · 포트폴리오 · 뉴스"]
-    Router --> Market["시장 동향"]
-    Router --> Guide["금융 개념 · 서비스 안내 · 범위 밖 요청"]
-    Order -->|승인안 생성| Draft["조건 검증 → 종목 식별 → 승인안 생성"]
-    Order -->|주문 조회| React["반복 횟수를 제한한 ReAct"]
-    Market --> React
-    Analysis --> Pipeline["기능별 조회 → 결과 검증 → 응답"]
-    Guide --> Reply["기초 개념 설명 또는 고정 안내"]
-```
-
-- **의도에 따른 분기** · 라우터의 응답을 Pydantic 스키마로 받아 LangGraph 조건부 엣지에 연결합니다. 예를 들어 “삼성전자 살까 고민 중인데 지금 얼마야?”는 실제로 묻는 내용이 가격이므로 종목 조회로 보냅니다.
-- **기능별 상태와 도구** · `GraphState`에 메시지와 기능별 의도·조회 결과를 저장합니다. `ToolNode`에는 해당 단계에서 쓰는 MCP 도구만 연결합니다. 주문 종목 식별 단계에는 `search_stock`, 승인안 생성 단계에는 `create_order_draft`를 사용합니다.
-- **대화 맥락 복원** · Kafka 워커는 백엔드가 보낸 최근 대화와 현재 발화로 실행 상태를 매번 구성합니다. 개발용 HTTP `/chat`은 `thread_id`와 인메모리 체크포인터로 후속 대화를 이어갑니다. 사용자 ID, 거래 환경, 추적 ID는 `RequestContext`로 전달합니다.
-
-[라우터](AI/agent-server/app/graph/nodes/router.py) · [그래프 구성](AI/agent-server/app/graph/builder.py) · [상태 모델](AI/agent-server/app/graph/state.py) · [MCP 도구 매핑](AI/agent-server/app/clients/mcp.py) · [그래프 실행부](AI/agent-server/app/services/orchestrator.py)
-
-### 주문 승인안과 제출
-
-> 사용자 요청 · “삼성전자 10주 시장가로 사줘”
-
-1. **주문 조건 추출** · 사용자 발화에서 `종목`, `매수·매도`, `수량`, `주문 유형`과 지정가 주문에 필요한 `가격`을 구조화합니다. “삼성전자 사줘”처럼 필수 조건이 빠진 요청은 필요한 항목을 되묻습니다.
-2. **종목 식별** · 종목명은 종목 검색 도구로 확인합니다. 여러 후보 중 하나를 확정할 수 없으면 후보를 제시하고 사용자의 선택을 기다립니다.
-3. **승인안 생성** · 검증을 통과하면 그래프가 `create_order_draft`를 호출합니다. MCP 서버는 주문 유형에 맞춰 가격과 주문 가능 조건을 확인하고, 수량·예상 주문 금액·만료 시각이 포함된 승인안을 반환합니다. 그래프는 확정된 승인안으로 확인 문구를 만들고 응답의 `approval` 필드에 상세 값을 담습니다.
-4. **사용자 승인과 주문 제출** · 사용자가 승인하면 백엔드의 `POST /api/v1/orders`가 `approvalId`를 받아 주문을 제출합니다. 백엔드는 승인안의 스냅샷을 주문에 사용하고, 같은 승인 ID로 들어온 요청의 중복 제출을 방지합니다.
-
-[주문 가드레일](AI/agent-server/app/graph/nodes/order_guardrail.py) · [종목 식별](AI/agent-server/app/graph/nodes/order_identification.py) · [승인안 도구](AI/mcp-server/app/tools/order.py) · [백엔드 주문 실행 계약](docs/order-execution.md)
-
-### 기능별 응답 품질과 모델 호출 제어
-
-| 기능 | 처리 방식 |
+| 사용자가 할 수 있는 일 | 제공하는 정보와 동작 |
 | --- | --- |
-| 종목 분석 | 종목을 식별한 뒤 요청에 포함된 시세·주가 추세·투자의견을 조회합니다. 가격만 물으면 검증된 시세를 바로 표시하고, 상세 분석에서는 조회 결과를 바탕으로 설명을 추가합니다. |
-| 포트폴리오 | 잔고·보유 종목·포트폴리오 분석 의도를 구분해 필요한 계좌 도구 하나를 호출합니다. 분석 요청에서는 보유 종목 비중 등 도구가 반환한 수치를 바탕으로 집중도와 손익을 설명합니다. |
-| 뉴스 | 웹 검색 결과에서 기사 URL과 요청 기간을 확인하고 중복을 제거합니다. 기사 정보를 바탕으로 출처가 포함된 요약을 만들고, 영향 분석을 요청한 경우 후속 분석 노드를 실행합니다. |
-| 시장 동향·주문 조회 | 모델이 조회 결과를 바탕으로 다음 도구 호출을 결정합니다. ReAct 루프에는 반복 횟수 상한을 적용합니다. |
-| 서비스 안내·범위 밖 요청 | 라우팅 후 고정 안내 문구로 응답합니다. 추가 모델 호출과 MCP 조회 없이 종료합니다. |
+| **종목·시장 조회** | 종목명으로 시세, 주가 추세와 투자의견을 확인하고 코스피·코스닥 지수와 등락률 상위 종목을 살펴봅니다. |
+| **뉴스·금융 용어 검색** | 종목·시장 뉴스를 원문 링크와 함께 읽고, PER·PBR 같은 용어를 대화에서 물어봅니다. |
+| **계좌·포트폴리오 확인** | 연결한 계좌의 예수금, 보유 종목, 평가 수익률과 종목별 비중을 확인합니다. |
+| **매수·매도 요청과 승인** | 채팅으로 시장가·지정가 주문을 요청하고, 승인 카드에서 수량과 주문 조건을 확인해 제출합니다. |
+| **주문·체결 내역 조회** | 기간별 주문 내역에서 접수 여부, 체결 수량·가격과 남은 수량을 확인합니다. |
 
-[종목 결과 검증](AI/agent-server/app/graph/nodes/stock_guardrail.py) · [포트폴리오 도구 선택](AI/agent-server/app/graph/nodes/portfolio_tools.py) · [뉴스 필터](AI/agent-server/app/graph/nodes/news_filter.py) · [일반 안내 응답](AI/agent-server/app/graph/nodes/scope.py)
+### 대표 화면
 
-## 검증 및 실행
+![사달라 랜딩 화면의 서비스 소개와 지금 시작하기 버튼](docs/readme/landing.webp)
 
-| 검증 대상 | 테스트에서 확인하는 동작 | 코드 |
-| --- | --- | --- |
-| 라우팅 | 일반 안내와 범위 밖 요청이 후속 모델·도구 호출 없이 종료 | [라우터 테스트](AI/agent-server/tests/unit/test_router.py) · [그래프 스모크 테스트](AI/agent-server/tests/unit/test_graph_smoke.py) |
-| 주문 승인안 | 필수 조건 누락이나 모호한 종목은 승인안 생성 전에 안내하고, 승인안 생성 성공 시 확인 응답으로 이동 | [주문 그래프 테스트](AI/agent-server/tests/unit/test_order_graph.py) · [그래프 스모크 테스트](AI/agent-server/tests/unit/test_graph_smoke.py) |
-| 종목·뉴스 | 가격 조회는 정성 분석 단계를 건너뛰고, 뉴스는 영향 분석 요청에만 후속 분석을 수행 | [종목 그래프 테스트](AI/agent-server/tests/unit/test_stock_graph.py) · [뉴스 그래프 테스트](AI/agent-server/tests/unit/test_news_graph.py) |
-| Kafka 워커 | 대화 스냅샷을 순서대로 복원하고, 체크포인터 없이 그래프를 실행해 결과를 반환 | [워커 실행 테스트](AI/agent-server/tests/unit/worker/test_orchestrator_execution.py) |
+*로컬 실행 화면 · 서비스 소개와 Google 로그인으로 이어지는 시작 버튼을 볼 수 있습니다.*
 
-로컬에서는 MCP를 모의 데이터 모드로 띄우고 개발용 `/chat`에서 시세 조회 흐름을 확인할 수 있습니다. 실행 명령과 요청 예제는 [AI 로컬 실행 가이드](AI/README.md)에 있습니다. 주문 조건을 여러 번에 걸쳐 입력하는 예제는 [대화 시나리오](AI/agent-server/tests/scenarios/chat_scenarios.json)에서 볼 수 있습니다.
+![삼성전자 시장가 매수 예시의 수량과 예상 금액이 표시된 주문 미리보기](docs/readme/order-preview.webp)
+
+*로컬 실행 화면 · 랜딩의 주문 미리보기에서 예시 수량과 예상 금액을 확인할 수 있습니다.*
+
+## 내가 맡은 작업
+
+<a name="ai-구현"></a>
+
+LangGraph 기반 멀티 에이전트의 설계와 구현을 맡았습니다. 채팅 요청을 기능별로 분류하고, 종목·계좌·뉴스 데이터를 조회해 답변을 만들며, 자연어 주문 요청을 승인 카드에 쓰이는 구조화된 데이터로 변환하는 그래프를 구현했습니다.
+
+### LangGraph 설계
+
+라우터는 현재 질문과 최근 대화를 읽고 Pydantic으로 구조화한 의도를 `StateGraph`의 조건부 분기에 전달합니다. “삼성전자 살까 고민 중인데 지금 얼마야?”는 시세 조회로 분기합니다. 아래 다이어그램은 실제 그래프에서 같은 처리 방식을 쓰는 경로를 묶어 보여 줍니다. [의도 라우터](AI/agent-server/app/graph/nodes/router.py) · [그래프 구성](AI/agent-server/app/graph/builder.py)
+
+```mermaid
+flowchart TD
+    request["현재 질문과 최근 대화"] --> router{"의도 분류"}
+    router -->|주문| order{"주문 조건 검증"}
+    order -->|조건이 갖춰진 승인안 요청| draft["종목 식별·승인안 준비"]
+    order -->|주문 조회| react["ReAct 에이전트"]
+    router -->|시장 동향| react
+    react -->|추가 조회| tools["MCP 도구 호출"]
+    tools -->|도구 결과| react
+    router -->|종목·계좌·뉴스| lookup["기능별 조회·결과 검증"]
+    router -->|개념·서비스·범위 밖| guidance["개념 설명 또는 안내"]
+    order -->|조건 누락 안내| final["최종 응답 가드레일"]
+    draft --> final
+    react -->|답변 또는 반복 한도| final
+    lookup --> final
+    guidance --> final
+    final --> response(["응답 반환"])
+```
+
+종목·계좌·뉴스는 기능별로 조회와 검증 순서를 정했습니다. 시장 동향과 주문 조회는 도구 결과에 따라 다음 호출을 고를 수 있게 ReAct 루프를 쓰고 반복 횟수에 상한을 뒀습니다. 조회 결과와 승인안은 `GraphState`로 노드 간에 전달하고, 사용자 ID·거래 환경·추적 ID는 실행 단위의 `RequestContext`에 담습니다. Kafka 워커는 백엔드의 메시지 스냅샷에서 대화 상태를 복원합니다. [상태 모델](AI/agent-server/app/graph/state.py) · [대화 복원](AI/agent-server/app/services/orchestrator.py)
+
+### 주문 조건 검증과 승인안 생성
+
+“삼성전자 사줘”에는 수량과 주문 유형이 빠져 있습니다. 필요한 조건을 다시 묻고, 종목 검색 결과가 모호하면 후보를 제시하도록 했습니다.
+
+```mermaid
+flowchart TD
+    request(["주문 승인안 요청"]) --> conditions{"필수 조건을 충족했는가?"}
+    conditions -->|누락| ask["누락된 조건을 다시 질문"]
+    conditions -->|충족| identify["종목명 검색 또는 입력 코드 사용"]
+    identify --> stock{"종목이 확정됐는가?"}
+    stock -->|미확정| choose["후보 선택·종목 재입력 안내"]
+    stock -->|확정| draft["MCP 승인안 생성"]
+    draft -->|성공| approval["확인 문구와 승인안 반환"]
+    draft -->|실패| failure["실패 사유 안내"]
+```
+
+종목은 이름을 검색하거나 사용자가 입력한 종목코드로 식별합니다. `create_order_draft` 도구는 주문 가능 조건을 확인하고, 그래프는 승인 카드에 필요한 수량·예상 금액·만료 시각을 `approval`에 담아 반환합니다. 사용자가 카드를 최종 승인하면 Spring Boot 백엔드가 주문을 제출합니다. [조건 검증](AI/agent-server/app/graph/nodes/order_guardrail.py) · [종목 식별](AI/agent-server/app/graph/nodes/order_identification.py) · [승인안 생성](AI/agent-server/app/graph/nodes/order_draft.py) · [주문 그래프 테스트](AI/agent-server/tests/unit/test_order_graph.py)
+
+### 조회 결과 검증과 답변 생성
+
+시세만 묻는 요청은 검증된 가격으로 바로 응답하고, 추세나 투자의견을 요청했을 때 상세 조회를 수행하도록 분기했습니다. 포트폴리오는 잔고·보유 종목·비중 분석에 맞는 도구를 선택합니다. 뉴스는 요청 기간과 기사 URL을 확인하고 중복을 제거한 뒤, 출처가 포함된 요약을 생성합니다. [종목 데이터 검증](AI/agent-server/app/graph/nodes/stock_guardrail.py) · [포트폴리오 도구](AI/agent-server/app/graph/nodes/portfolio_tools.py) · [뉴스 필터](AI/agent-server/app/graph/nodes/news_filter.py)
 
 ## 기술 스택
 
-| 영역 | 기술 | 위치 |
+| 영역 | 기술 | 코드·설정 |
 | --- | --- | --- |
-| 프런트엔드 | React, TypeScript, Vite | [FE](FE/) |
-| 백엔드 | Java, Spring Boot, Spring Data JPA | [BE](BE/) |
-| AI 오케스트레이션 | Python, LangGraph, LangChain, Pydantic, FastAPI, GMS | [Agent Server](AI/agent-server/) |
-| 금융 데이터 도구 | Model Context Protocol (MCP), Streamable HTTP, 한국투자증권 Open API | [MCP Server](AI/mcp-server/) |
-| 메시징·데이터·배포 | Kafka, PostgreSQL, Redis, Docker, k3s, GitLab CI/CD | [DB](database/) · [배포 설정](k3s/) |
+| 프런트엔드 | React, TypeScript, Vite, React Router, Zustand, Recharts | [패키지 설정](FE/package.json) |
+| 백엔드 | Java 17, Spring Boot, Spring Data JPA, Spring Security, SSE | [Gradle 설정](BE/build.gradle) |
+| AI·외부 서비스 | Python 3.14+, LangGraph, LangChain, FastAPI, MCP, SSAFY GMS, 한국투자증권 Open API | [Agent](AI/agent-server/) · [MCP 서버](AI/mcp-server/) |
+| 데이터·메시징 | PostgreSQL, Flyway, Redis, Kafka | [마이그레이션](database/) · [이벤트 계약](AI/contracts/) |
+| 배포 | Docker, k3s, Kustomize, GitLab CI/CD, Vercel | [클러스터 설정](k3s/) · [Vercel 설정](FE/vercel.json) |
 
-## Commit Message 규칙
+## 로컬 실행
 
-| **메시지 타입** | **설명**                                                    |
-| --------------- | ----------------------------------------------------------- |
-| **feat**        | ✨ 새로운 기능 추가 및 기존 기능 수정                       |
-| **fix**         | 🐛 버그 수정                                                |
-| **docs**        | 📚 문서 및 주석 수정                                        |
-| **style**       | 🎨 코드 스타일 및 포맷팅 수정                               |
-| **refact**      | ♻️ 기능 변화 없는 코드 리팩터링                             |
-| **test**        | ✅ 테스트 코드 추가/수정                                    |
-| **chore**       | 🔧 패키지 매니저 수정 및 기타 잡다한 변경(ex: `.gitignore`) |
-| **merge**       | 🔀 브랜치 병합                                              |
+### AI 대화 실행
 
-💡 **사용 예시:**  
-feat: 로그인 폼 생성 완료  
-fix: 회원가입 에러 수정
+Python 3.14 이상과 `uv`가 필요합니다. Agent와 MCP 서버의 `.env.example`을 각각 같은 폴더의 `.env`로 복사합니다. Agent에는 `GMS_BASE_URL`, `GMS_API_KEY`, `MCP_SERVER_URL=http://127.0.0.1:8000/mcp`를 설정합니다. MCP는 `MCP_MODE=mock`, `TRADING_ENABLED=false`로 두면 시세와 계좌 조회에 예제 데이터를 사용합니다. [Agent 환경 변수 예제](AI/agent-server/.env.example) · [MCP 환경 변수 예제](AI/mcp-server/.env.example)
+
+저장소 루트에서 터미널을 두 개 열어 각각 실행합니다.
+
+```sh
+# 터미널 1 · MCP 서버
+cd AI/mcp-server
+uv sync --locked
+uv run python -m app
+```
+
+```sh
+# 터미널 2 · Agent 서버
+cd AI/agent-server
+uv sync --locked
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+[로컬 API 문서](http://127.0.0.1:8001/docs)에서 `POST /chat`에 `{"message":"삼성전자 주식 얼마야?"}`를 보내면 응답을 확인할 수 있습니다. 단위 테스트와 Kafka 워커 실행 명령은 [AI 로컬 실행 가이드](AI/README.md)에 있습니다.
+
+### 웹 화면과 백엔드
+
+Node.js 22 LTS를 사용합니다. `FE/.env.example`을 `FE/.env.local`로 복사한 뒤 아래 값을 설정합니다. 랜딩과 주문 미리보기는 프런트엔드만 띄워 확인할 수 있습니다. [프런트엔드 환경 변수 예제](FE/.env.example)
+
+```dotenv
+VITE_BASE_URL=/api
+VITE_DEV_BASE_URL=http://localhost:8080
+VITE_GOOGLE_CLIENT_ID=<GOOGLE_CLIENT_ID>
+```
+
+```sh
+cd FE
+npm ci
+npm run dev
+```
+
+웹 개발 서버는 기본적으로 [localhost:5173](http://localhost:5173)에서 열리고, `/api` 요청을 백엔드로 전달합니다. `npm run build`로 배포용 번들을 생성합니다.
+
+백엔드 연동에는 JDK 17과 Docker가 필요합니다. 저장소 루트에서 아래 명령으로 로컬 PostgreSQL을 시작한 뒤, [Flyway 가이드](database/README.md#local-use)에 따라 스키마를 적용합니다. Redis와 Kafka는 `local` 프로필에 정의된 접속 주소를 사용합니다. [백엔드 로컬 설정](BE/src/main/resources/application-local.yaml)
+
+```sh
+docker compose -f BE/database-local/docker-compose.yaml up -d
+```
+
+백엔드 실행 전에 아래 환경 변수를 설정합니다. 로그인에는 Google OAuth 콘솔에도 같은 콜백 URI를 등록해야 합니다.
+
+| 환경 변수 | 설정값 또는 용도 |
+| --- | --- |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth 자격 증명. Client ID는 프런트엔드와 동일 |
+| `GOOGLE_REDIRECT_URI` | `http://localhost:5173/auth/google/callback` |
+| `JWT_SECRET` | 32바이트 이상의 로그인 토큰 서명 키 |
+| `APPKEY_ENC_CURRENT_KEY_ID`, `APPKEY_ENC_KEY_V1` | 키 버전 `v1`과 Base64로 인코딩한 32바이트 계좌 자격 증명 암호화 키 |
+| `KIS_URL` | 증권사 API 기본 주소. 실연동에는 발급받은 계좌 자격 증명 필요 |
+| `AI_OUTBOX_RELAY_ENABLED`, `AI_CHAT_EVENTS_CONSUMER_ENABLED`, `AI_NOTIFICATIONS_ENABLED` | 웹의 AI 대화까지 연결할 때 Kafka 워커를 실행하고 세 값을 `true`로 설정 |
+
+```sh
+cd BE
+./gradlew bootRun --args='--spring.profiles.active=local'
+```
+
+Windows PowerShell에서는 `.\gradlew.bat bootRun --args='--spring.profiles.active=local'`을 사용합니다. [외부 서비스 설정](exec/02_외부_서비스_정보.md) · [Kafka 워커 연동](AI/README.md#kafka-워커-연동)
+
+## 관련 자료
+
+| 자료 | 내용 |
+| --- | --- |
+| [제출용 산출물](exec/README.md) | 제출 당시 서비스·API 주소와 산출물 목록 |
+| [시연 시나리오](exec/04_시연_시나리오.md) | 랜딩부터 주문·체결 내역까지 화면별 시연 순서 |
+| [포팅 매뉴얼](exec/01_포팅_매뉴얼.md) | 빌드, 환경 변수, 외부 서비스와 배포 절차 |
+| [기능별 AI 대화 예제](AI/agent-server/tests/scenarios/chat_scenarios.json) | 종목 조회와 여러 번에 걸쳐 주문 조건을 입력하는 예시 |
+| [배포·운영 문서](docs/runtime-deploy-operation.md) | 런타임 설정과 배포 절차 |
+
+<details>
+<summary>커밋 메시지 규칙</summary>
+
+형식은 `타입: 변경 내용`입니다. 예를 들어 `feat: 로그인 폼 생성 완료`로 작성합니다.
+
+| 타입 | 용도 |
+| --- | --- |
+| `feat`, `fix` | 기능 추가·수정, 버그 수정 |
+| `docs`, `style` | 문서·주석 수정, 코드 포맷팅 |
+| `refact`, `test` | 동작을 유지하는 리팩터링, 테스트 추가·수정 |
+| `chore`, `merge` | 설정·의존성 변경, 브랜치 병합 |
+
+</details>
